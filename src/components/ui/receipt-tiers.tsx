@@ -48,7 +48,7 @@ export function ReceiptTiers({
   eyebrow,
   heading,
   subheading,
-  merchant = 'JOIE SALON',
+  merchant = 'NITA’S SALON',
   merchantLine = 'LADIES STUDIO · RAJKOT',
   variant = 'Tilted',
   className,
@@ -420,7 +420,7 @@ export function ReceiptTiers({
                   isLight ? 'text-[#7c7a72]' : 'text-[#8f8f95]'
                 )}
               >
-                {`NO. 00${position + 1} · JOIE SALON`}
+                {`NO. 00${position + 1} · NITA’S SALON`}
               </p>
               </div>
             </div>

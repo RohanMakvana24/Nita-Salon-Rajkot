@@ -89,7 +89,7 @@ export const FaqSection: React.FC = () => {
                 isLight ? 'text-[#545A4F]' : 'text-[#A3AC96]'
               }`}
             >
-              Quick answers on bridal trials, hair &amp; skin treatments, hygiene, and booking at Joie Salon, Rajkot.
+              Quick answers on bridal trials, hair &amp; skin treatments, hygiene, and booking at Nita’s Salon, Rajkot.
             </p>
 
             {/* Category Filter Pills */}

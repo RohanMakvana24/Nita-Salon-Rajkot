@@ -1,12 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import {
   BIG_SPHERE_SPEC,
   DEFAULT_PRODUCT_INDEX,
   FLOOR_BALLS_SPEC,
-  REED_TIP_POINTS,
   STUDIO_PRODUCTS,
   StudioProductSpec,
 } from './productCatalog';
@@ -22,13 +19,10 @@ import {
   stepCriticallyDampedSpring,
 } from './easing';
 import {
-  applyFloorOcclusion,
   createContactShadowTexture,
   createCurvedLabelMesh,
-  createFallbackVessel,
-  createPillarVessel,
   createPlasterBumpTexture,
-  createReedsGroup,
+  createSalonVessel,
 } from './sceneBuilders';
 
 export type SceneMode = 'scene1' | 'entering2' | 'scene2' | 'panning1';
@@ -87,6 +81,9 @@ const BASE_CAM_POS = new THREE.Vector3(0, 3.1, 42);
 const BASE_CAM_TARGET = new THREE.Vector3(0, 2.15, 0);
 const BASE_FOV = 13;
 const MAX_COL_PX = 0.37 * FRAME_W - 30; // ~502.8px
+const LINEUP_LEFT_PX = Math.min(...STUDIO_PRODUCTS.map((spec) => spec.box[0]));
+const LINEUP_RIGHT_PX = Math.max(...STUDIO_PRODUCTS.map((spec) => spec.box[1]));
+const LINEUP_WIDTH_PX = LINEUP_RIGHT_PX - LINEUP_LEFT_PX;
 
 // Pre-allocated math helpers (zero GC in render loop)
 const _v3a = new THREE.Vector3();
@@ -165,6 +162,10 @@ export class ProductsStageEngine {
   private panStartColC = 0;
   private panStartTruckPx = 0;
   private panStartSphereExtraPx = 0;
+
+  // Horizontal lineup scroll (scene 1)
+  private scrollT = 0;
+  private scrollC = 0;
 
   // Drag / pointer state
   private isDragging = false;
@@ -366,28 +367,7 @@ export class ProductsStageEngine {
   }
 
   private async buildSceneAssets(): Promise<void> {
-    const loader = new GLTFLoader();
-    try {
-      await MeshoptDecoder.ready;
-      loader.setMeshoptDecoder(MeshoptDecoder);
-    } catch {
-      // Fallback vessels will cover if meshopt fails
-    }
-
-    const loadGlb = (url: string): Promise<THREE.Group | null> =>
-      new Promise((resolve) => {
-        loader.load(
-          url,
-          (gltf) => resolve(gltf.scene),
-          undefined,
-          () => resolve(null)
-        );
-      });
-
-    const [, ...loadedScenes] = await Promise.all([
-      this.waitFonts(),
-      ...STUDIO_PRODUCTS.map((spec) => (spec.glbUrl ? loadGlb(spec.glbUrl) : Promise.resolve(null))),
-    ]);
+    await this.waitFonts();
 
     if (this.disposed) return;
 
@@ -419,55 +399,12 @@ export class ProductsStageEngine {
     // 2. Build each product entity
     calibrated.forEach((item, index) => {
       const { spec, cx, cz, radius, height } = item;
-      const gltfScene = loadedScenes[index];
-
-      let vessel: THREE.Group;
-      if (spec.key === 'pillar') {
-        vessel = createPillarVessel(radius, height);
-      } else if (gltfScene) {
-        vessel = gltfScene.clone(true);
-        // Normalize center x/z and base y = 0, then scale non-uniformly to (2r, H, 2r)
-        vessel.updateMatrixWorld(true);
-        const rawBox = new THREE.Box3().setFromObject(vessel);
-        const rawSize = rawBox.getSize(new THREE.Vector3());
-        const rawCenter = rawBox.getCenter(new THREE.Vector3());
-
-        const sx = rawSize.x > 1e-4 ? (2 * radius) / rawSize.x : 1;
-        const sy = rawSize.y > 1e-4 ? height / rawSize.y : 1;
-        const sz = rawSize.z > 1e-4 ? (2 * radius) / rawSize.z : 1;
-
-        const wrapper = new THREE.Group();
-        vessel.position.set(-rawCenter.x, -rawBox.min.y, -rawCenter.z);
-        wrapper.add(vessel);
-        wrapper.scale.set(sx, sy, sz);
-        vessel = wrapper;
-
-        const warmIvory = new THREE.Color('#FFF4DE');
-        vessel.traverse((obj) => {
-          if (!(obj instanceof THREE.Mesh)) return;
-          obj.castShadow = true;
-          obj.receiveShadow = true;
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          const clonedMats = mats.map((m) => {
-            const cloned = m.clone() as THREE.MeshStandardMaterial;
-            if (spec.materialKind === 'silver') {
-              cloned.envMapIntensity = 2.2;
-              if (cloned.color) cloned.color.multiplyScalar(1.25);
-              if (!cloned.roughnessMap) cloned.roughness = 0.35;
-            } else {
-              cloned.envMapIntensity = 0.95;
-              if (cloned.color) cloned.color.multiply(warmIvory);
-              cloned.roughness = Math.min(cloned.roughness ?? 0.3, 0.3);
-            }
-            applyFloorOcclusion(cloned, height);
-            this.disposableMaterials.push(cloned);
-            return cloned;
-          });
-          obj.material = Array.isArray(obj.material) ? clonedMats : clonedMats[0];
-        });
-      } else {
-        vessel = createFallbackVessel(spec.key, radius, height, spec.materialKind);
-      }
+      const vessel = createSalonVessel(spec.key, radius, height);
+      vessel.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        this.disposableGeometries.push(object.geometry);
+        this.disposableMaterials.push(object.material);
+      });
 
       // Build curved matte gold label fitted by raycast onto vessel front surface
       const labelBottomY = height * spec.labelBottomFrac;
@@ -482,23 +419,13 @@ export class ProductsStageEngine {
         maxAnisotropy
       );
 
+      this.disposableGeometries.push(labelMesh.geometry);
+      this.disposableMaterials.push(labelMesh.material);
+      if (labelMesh.material.map) this.disposableTextures.push(labelMesh.material.map);
+
       const visualGroup = new THREE.Group();
       visualGroup.add(vessel);
       visualGroup.add(labelMesh);
-
-      // Add 9 wooden reeds for diffuser slot
-      if (spec.hasReeds) {
-        const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -cz);
-        const localTips = REED_TIP_POINTS.map(([tx, ty]) => {
-          _ndc.set((tx / FRAME_W) * 2 - 1, 1 - (ty / FRAME_H) * 2);
-          _raycaster.setFromCamera(_ndc, this.calibCamera);
-          const worldTip = new THREE.Vector3();
-          _raycaster.ray.intersectPlane(zPlane, worldTip);
-          return new THREE.Vector3(worldTip.x - cx, worldTip.y, worldTip.z - cz);
-        });
-        const reeds = createReedsGroup(radius, height, localTips);
-        visualGroup.add(reeds);
-      }
 
       // Simplified invisible cylinder hit-proxy for fast, crisp raycasting
       const hitGeom = new THREE.CylinderGeometry(radius * 1.06, radius * 1.06, height * 1.03, 18);
@@ -643,12 +570,20 @@ export class ProductsStageEngine {
     return (0.46 * FRAME_W + this.layout.sideBandFramePx) / this.lineupPpu;
   }
 
+  /** Max horizontal lineup scroll in frame px so every product can be reached. */
+  private getMaxScrollPx(): number {
+    const visibleFramePx = this.layout.vw / Math.max(0.0001, this.layout.s);
+    const pad = this.layout.isCompact ? 60 : 180;
+    return Math.max(0, LINEUP_WIDTH_PX - (visibleFramePx - pad * 2));
+  }
+
   private applyResize = (): void => {
     if (this.disposed) return;
     const rect = this.container.getBoundingClientRect();
     const vw = Math.max(1, Math.round(rect.width || window.innerWidth));
     const vh = Math.max(1, Math.round(rect.height || window.innerHeight));
     this.layout = computeFrameLayout(vw, vh);
+    this.scrollT = Math.min(this.scrollT, this.getMaxScrollPx());
 
     this.renderer.setSize(vw, vh, false);
     this.camera.aspect = FRAME_W / FRAME_H;
@@ -768,6 +703,13 @@ export class ProductsStageEngine {
           return;
         }
         this.colT = Math.max(0, Math.min(MAX_COL_PX, nextCol));
+      } else if (this.mode === 'scene1') {
+        const maxScroll = this.getMaxScrollPx();
+        if (maxScroll > 0) {
+          const nextScroll = this.scrollT - dx / Math.max(0.2, this.layout.s);
+          this.scrollT = Math.max(0, Math.min(maxScroll, nextScroll));
+          if (this.dragMoved) this.callbacks.onCursorChange('grabbing');
+        }
       }
       return;
     }
@@ -828,6 +770,12 @@ export class ProductsStageEngine {
       }
     }
 
+    if (this.dragMoved && this.mode === 'scene1') {
+      // After a lineup scroll, keep the centered product selected instead of the one under the cursor
+      this.callbacks.onCursorChange('grab');
+      return;
+    }
+
     this.updateHoverAtClient(e.clientX, e.clientY);
   };
 
@@ -838,13 +786,23 @@ export class ProductsStageEngine {
    *   and scrolling backwards at the start returns smoothly to Scene 1!
    */
   private onWheel = (e: WheelEvent): void => {
-    if (this.mode !== 'scene2' && this.mode !== 'entering2') return;
-
     const absX = Math.abs(e.deltaX);
     const absY = Math.abs(e.deltaY);
     // Only intercept horizontal trackpad gestures or explicit shift-wheel so vertical page scroll stays smooth
     const isHorizontalGesture = absX > absY * 0.9 || e.shiftKey;
     if (!isHorizontalGesture) return;
+
+    if (this.mode === 'scene1') {
+      const maxScroll = this.getMaxScrollPx();
+      if (maxScroll <= 0) return;
+      e.preventDefault();
+      const rawDelta = absX >= absY ? e.deltaX : e.deltaY;
+      const scaled = e.deltaMode === 1 ? rawDelta * 40 : rawDelta * 0.9;
+      this.scrollT = Math.max(0, Math.min(maxScroll, this.scrollT + scaled / Math.max(0.2, this.layout.s)));
+      return;
+    }
+
+    if (this.mode !== 'scene2' && this.mode !== 'entering2') return;
 
     e.preventDefault();
 
@@ -876,6 +834,17 @@ export class ProductsStageEngine {
 
   private onKeyDown = (e: KeyboardEvent): void => {
     if (!this.isVisibleInViewport) return;
+    if (this.mode === 'scene1') {
+      const maxScroll = this.getMaxScrollPx();
+      if (maxScroll <= 0) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        this.scrollT = Math.min(maxScroll, this.scrollT + 180);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        this.scrollT = Math.max(0, this.scrollT - 180);
+      }
+    }
     if (this.mode === 'scene2' || this.mode === 'entering2') {
       if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -1106,7 +1075,11 @@ export class ProductsStageEngine {
 
   private resetLineupPose(): void {
     this.cluster.scale.setScalar(1);
-    this.cluster.position.copy(this.clusterRestPos);
+    this.cluster.position.set(
+      this.clusterRestPos.x - this.scrollC / this.lineupPpu,
+      this.clusterRestPos.y,
+      this.clusterRestPos.z
+    );
     this.products.forEach((p) => {
       p.pivot.position.copy(p.restLocalPos);
       p.pivot.rotation.set(0, 0, 0);
@@ -1215,6 +1188,30 @@ export class ProductsStageEngine {
         BASE_CAM_POS.z
       );
       this.camera.lookAt(BASE_CAM_TARGET);
+
+      // Horizontal lineup scroll with auto-select of the product nearest the view center
+      const scrollLerp = 1 - Math.exp(-9 * dt);
+      this.scrollC += (this.scrollT - this.scrollC) * scrollLerp;
+      this.cluster.position.x = this.clusterRestPos.x - this.scrollC / this.lineupPpu;
+
+      if ((this.isDragging && this.dragMoved) || Math.abs(this.scrollT - this.scrollC) > 1.5) {
+        const viewCenterPx = FRAME_W / 2;
+        let nearest = this.currentIndex;
+        let bestDist = Infinity;
+        for (let i = 0; i < this.products.length; i++) {
+          const box = this.products[i].spec.box;
+          const centerPx = (box[0] + box[1]) * 0.5 - this.scrollC;
+          const dist = Math.abs(centerPx - viewCenterPx);
+          if (dist < bestDist) {
+            bestDist = dist;
+            nearest = i;
+          }
+        }
+        if (nearest !== this.currentIndex) {
+          this.currentIndex = nearest;
+          this.callbacks.onCurrentProductChange(nearest);
+        }
+      }
     } else if (this.mode === 'entering2') {
       this.transitionElapsed += dt;
       const colLerp = 1 - Math.exp(-5.5 * dt);

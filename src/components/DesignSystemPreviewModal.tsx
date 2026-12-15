@@ -41,7 +41,7 @@ const PHASE_SUMMARIES = [
     file: 'phase-1-content-plan.md',
     title: 'Content & Website Structure Blueprint',
     highlights: [
-      'Uses verified Joie Salon Rajkot details (Jyoti Nagar Main Road, +91 82828 48453, WhatsApp, Instagram) across hair, skincare, nails, and bridal services.',
+      'Uses verified Nita’s Salon Rajkot details (Jyoti Nagar Main Road, +91 82828 48453, WhatsApp, Instagram) across hair, skincare, nails, and bridal services.',
       'Defines single-page reading order and faithful client review excerpts across Google, Justdial & Magicpin.',
       'Routes rate confirmations directly to WhatsApp and salon phone while preserving transparent consultation guidance.',
     ],
@@ -61,7 +61,7 @@ const PHASE_SUMMARIES = [
     file: 'phase-3-hero-notes.md',
     title: 'Reference-Style Layered Hero',
     highlights: [
-      'Implements 6 explicit layers: Brick Backdrop (z-1), Warm Edge Lighting (z-10), Oversized JOIE SALON H1 (z-20), Studio Cutout (z-30), Lower Fade (z-40), and Foreground Copy/CTAs (z-50).',
+      'Implements 6 explicit layers: Brick Backdrop (z-1), Warm Edge Lighting (z-10), Oversized NITA’S SALON H1 (z-20), Studio Cutout (z-30), Lower Fade (z-40), and Foreground Copy/CTAs (z-50).',
       'Supports responsive portrait scaling across desktop and mobile viewports.',
     ],
   },
@@ -79,7 +79,7 @@ const PHASE_SUMMARIES = [
     file: 'phase-5-assets.md',
     title: 'Images & Alpha Cutout Engineering',
     highlights: [
-      'Integrates high-resolution ladies hair, skin, bridal, and product studio assets built exclusively for Joie Salon.',
+      'Integrates high-resolution ladies hair, skin, bridal, and product studio assets built exclusively for Nita’s Salon.',
       'Treats hero decorative cutouts cleanly and showcases authentic ladies salon gallery categories.',
     ],
   },
@@ -88,7 +88,7 @@ const PHASE_SUMMARIES = [
     file: 'phase-6-validation.md / phase-7-handoff.md',
     title: 'Validation, Basic SEO & Release Handoff',
     highlights: [
-      'Includes Schema.org HairSalon JSON-LD with verified Joie Salon Rajkot address and telephone.',
+      'Includes Schema.org HairSalon JSON-LD with verified Nita’s Salon Rajkot address and telephone.',
       'Backed by automated unit tests verifying service filtering, crop bounds, product filters, and public copy compliance.',
     ],
   },
@@ -232,7 +232,7 @@ export const DesignSystemPreviewModal: React.FC<DesignSystemPreviewModalProps> =
                         Reference Photo Cutout
                       </span>
                       <span className="mt-1 block text-[11px] leading-snug">
-                        Canvas alpha silhouette layered over the JOIE SALON hero headline.
+                        Canvas alpha silhouette layered over the NITA’S SALON hero headline.
                       </span>
                     </button>
 
@@ -252,7 +252,7 @@ export const DesignSystemPreviewModal: React.FC<DesignSystemPreviewModalProps> =
                         Studio Vector Cutout
                       </span>
                       <span className="mt-1 block text-[11px] leading-snug">
-                        High-DPI rim-lit Joie Salon studio cutout layer.
+                        High-DPI rim-lit Nita’s Salon studio cutout layer.
                       </span>
                     </button>
 
@@ -395,7 +395,7 @@ export const DesignSystemPreviewModal: React.FC<DesignSystemPreviewModalProps> =
                       <strong className="text-[#F58A16]">Layer 4 (z-30):</strong> Central transparent studio cutout (alt=&quot;&quot; decorative)
                     </li>
                     <li>
-                      <strong className="text-[#F58A16]">Layer 3 (z-20):</strong> Oversized condensed white JOIE SALON H1 heading
+                      <strong className="text-[#F58A16]">Layer 3 (z-20):</strong> Oversized condensed white NITA’S SALON H1 heading
                     </li>
                     <li>
                       <strong className="text-[#F58A16]">Layer 2 (z-10):</strong> Warm amber/orange radial edge glows &amp; center vignette

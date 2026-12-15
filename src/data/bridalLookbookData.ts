@@ -111,7 +111,7 @@ export function buildBridalWhatsAppUrl(
   baseBookingUrl: string = BUSINESS_INFO.bookingUrl
 ): string {
   const message = [
-    '*JOIE SALON — OUR BRIDALS (RAJKOT)*',
+    '*NITA’S SALON — OUR BRIDALS (RAJKOT)*',
     '━━━━━━━━━━━━━━━━━━━━',
     `👰 *Bridal Look:* ${look.name}`,
     `🏷️ *Gujarati:* ${look.gujaratiName}`,
@@ -119,7 +119,7 @@ export function buildBridalWhatsAppUrl(
     `⏱️ *Duration:* ${look.duration}`,
     `🎨 *Includes:* ${look.details.map((d) => d.name).join(' · ')}`,
     '━━━━━━━━━━━━━━━━━━━━',
-    'Hi Joie Salon team! I would like to book a Bridal Consultation / Trial for this look. Please share available dates and packages.',
+    'Hi Nita’s Salon team! I would like to book a Bridal Consultation / Trial for this look. Please share available dates and packages.',
   ].join('\n');
 
   return `${baseBookingUrl}?text=${encodeURIComponent(message)}`;

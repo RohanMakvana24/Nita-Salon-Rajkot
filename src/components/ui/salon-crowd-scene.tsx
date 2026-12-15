@@ -31,8 +31,8 @@ export function SalonCrowdScene() {
           </svg>
           <div className="joie-route-cycle__visitor">
             <div className="joie-route-cycle__bubble">
-              <span className="joie-route-cycle__question"><b>{landmark}</b> Where is Joie Salon?</span>
-              <span className="joie-route-cycle__answer"><b>Route found</b> See you at Joie!</span>
+              <span className="joie-route-cycle__question"><b>{landmark}</b> Where is Nita’s Salon?</span>
+              <span className="joie-route-cycle__answer"><b>Route found</b> See you at Nita’s!</span>
             </div>
             <div className="joie-route-cycle__person">
               <img src={`/assets/joie-crowd/person-${side === 'left' ? 0 : 1}.svg`} alt="" width={175} height={225} />

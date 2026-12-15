@@ -216,7 +216,7 @@ function Avatar({
   size = "md",
   shape = "circle",
   className = "",
-  label = "Joie package badge",
+  label = "Nita’s package badge",
 }: AvatarProps) {
   const noiseId = `av-noise-${color}-${size}-${shape}`;
   const grainId = `av-grain-${color}-${size}-${shape}`;

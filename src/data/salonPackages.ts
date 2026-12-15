@@ -11,7 +11,7 @@ type SalonistPackage = {
   services: readonly IncludedService[];
 };
 
-// Nita's Salonist package catalog, checked 2026-11-28.
+// Nita’s Salonist package catalog, checked 2026-11-28.
 const PACKAGE_CATALOG: { id: string; label: string; palette: Palette6; offers: SalonistPackage[] }[] = [
   {
     id: "december", label: "December & Christmas", palette: "rose",

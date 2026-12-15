@@ -470,13 +470,13 @@ export function buildAtelierBookingWhatsAppUrl(payload: BridalBookingPayload): s
         ];
 
   const lines = [
-    "*NITA'S SALON — BRIDAL ATELIER BOOKING*",
+    "*NITA’S SALON — BRIDAL ATELIER BOOKING*",
     '━━━━━━━━━━━━━━━━━━━━━━',
     `Bride Name: ${payload.brideName.trim() || 'Bridal Guest'}`,
     payload.bridePhone?.trim() ? `Phone: ${payload.bridePhone.trim()}` : '',
     `Wedding Date: ${payload.weddingDate || 'To be confirmed'}`,
     payload.timeSlot ? `Preferred Slot: ${payload.timeSlot}` : '',
-    `Location: ${payload.venueMode === 'venue' ? 'On-Venue Bridal Suite Visit' : "At Nita's Salon, Rajkot"}`,
+    `Location: ${payload.venueMode === 'venue' ? 'On-Venue Bridal Suite Visit' : "At Nita’s Salon, Rajkot"}`,
     payload.phoneNote.trim() ? `Outfit & Notes: ${payload.phoneNote.trim()}` : '',
     '',
     ...ceremonyLines,
@@ -492,7 +492,7 @@ export function buildAtelierBookingWhatsAppUrl(payload: BridalBookingPayload): s
       : '',
     '━━━━━━━━━━━━━━━━━━━━━━',
     `Estimated Bridal Package Total: ${formatINR(payload.estimatedTotal)}`,
-    "Hi Nita's Salon! Please confirm availability for my category-wise bridal booking & consultation.",
+    "Hi Nita’s Salon! Please confirm availability for my category-wise bridal booking & consultation.",
   ].filter(Boolean);
 
   return `${BUSINESS_INFO.bookingUrl}?text=${encodeURIComponent(lines.join('\n'))}`;

@@ -48,7 +48,7 @@ export const ClientDemoBanner: React.FC = () => {
       </div>
 
       <p className="mt-2 text-xs leading-relaxed text-[#A3AC96]">
-        <strong className="text-[#F7F5EE]">Joie Salon Demo:</strong> The layout, speed, and local Rajkot SEO are fully optimized. All images, services, and team details will be updated with your original salon photos and official rates upon your approval!
+        <strong className="text-[#F7F5EE]">Nita’s Salon Demo:</strong> The layout, speed, and local Rajkot SEO are fully optimized. All images, services, and team details will be updated with your original salon photos and official rates upon your approval!
       </p>
 
       <div className="mt-3 pt-2.5 border-t border-[#A3AC96]/20 flex items-center justify-between">

@@ -83,8 +83,8 @@ export interface GallerySlotItem {
 }
 
 export const BUSINESS_INFO: BusinessContactInfo = {
-  name: 'Joie Salon',
-  shortName: 'JOIE SALON',
+  name: 'Nita’s Salon',
+  shortName: 'NITA’S SALON',
   descriptor: 'FOR LADIES',
   streetAddress: 'Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall',
   locality: 'Rajkot',
@@ -101,7 +101,7 @@ export const BUSINESS_INFO: BusinessContactInfo = {
   instagramHandle: '@joiesalonrajkot',
   googleMapsUrl:
     'https://www.google.com/maps/place/JOIE+SALON/data=!4m6!3m5!1s0x3959cb2a0cca1f8b:0x8bcc0d4f34e7cbec!8m2!3d22.2842631!4d70.7610153!16s%2Fg%2F11y48p4nvq',
-  googleReviewsUrl: 'https://www.google.com/search?q=Joie+Salon+Rajkot',
+  googleReviewsUrl: 'https://www.google.com/search?q=Nita’s+Salon+Rajkot',
   whatsappStatus: 'pending_verification',
   hoursStatus: 'pending_confirmation',
   googleSnapshot: {
@@ -252,7 +252,7 @@ export const EVIDENCE_INVENTORY: EvidenceRecord[] = [
   {
     id: 'ev-name',
     item: 'Business Name',
-    value: 'Joie Salon · For Ladies',
+    value: 'Nita’s Salon · For Ladies',
     category: 'supplied_fact',
     source: 'Rajkot ladies salon listing',
     draftBehavior: 'Display prominently in Header, Hero, Structured Data, and Footer.',
@@ -286,7 +286,7 @@ export const EVIDENCE_INVENTORY: EvidenceRecord[] = [
     item: 'Instagram Profile',
     value: 'https://www.instagram.com/joiesalonrajkot/',
     category: 'supplied_fact',
-    source: 'Joie Salon Ladies Salon Instagram',
+    source: 'Nita’s Salon Ladies Salon Instagram',
     draftBehavior: 'Use for social links and Ladies Lookbook Gallery showcase.',
   },
   {
@@ -308,7 +308,7 @@ export const INITIAL_GALLERY_SLOTS: GallerySlotItem[] = [
     aspectRatio: '4:5',
     status: 'awaiting_authentic_photo',
     framingNote:
-      'Reserved for client layer-cut and blow-dry transformations from Joie Salon, Jyoti Nagar, Rajkot.',
+      'Reserved for client layer-cut and blow-dry transformations from Nita’s Salon, Jyoti Nagar, Rajkot.',
   },
   {
     id: 'slot-balayage-gloss',
@@ -373,7 +373,7 @@ export function validatePublicCopyCompliance(
     }
   }
 
-  // 3. Ensure primary booking URL points to verified Joie Salon Rajkot WhatsApp
+  // 3. Ensure primary booking URL points to verified Nita’s Salon Rajkot WhatsApp
   if (info.bookingUrl !== BUSINESS_INFO.bookingUrl) {
     violations.push(`Primary booking URL must match ${BUSINESS_INFO.bookingUrl}.`);
   }
@@ -693,7 +693,7 @@ export const PRODUCT_ITEMS: ProductItem[] = [
     holdOrFinish: 'Weightless Lift · Bouncy Waves',
     priceInr: '₹329',
     description:
-      'Used at Joie Salon before round-brush blow-drying to build airy crown volume, soft beachy waves, and thermal protection against heat tools.',
+      'Used at Nita’s Salon before round-brush blow-drying to build airy crown volume, soft beachy waves, and thermal protection against heat tools.',
     keyBenefits: [
       'Boosts crown lift on fine or flat layered hair',
       'Protects strands during blow-dry & curling sessions',
@@ -739,6 +739,63 @@ export const PRODUCT_ITEMS: ProductItem[] = [
     ],
     bottleStyle: 'serum',
   },
+  {
+    id: 'silk-repair-shampoo',
+    indexLabel: '07',
+    name: 'Silk Repair Shampoo',
+    subtitle: 'Sulphate-Free Cleanse · Feather Soft',
+    category: 'hair',
+    categoryLabel: 'Hair Care',
+    volume: '250 ml',
+    holdOrFinish: 'Gentle Cleanse · Silky Finish',
+    priceInr: '₹449',
+    description:
+      'A sulphate-free salon wash with hydrolysed silk protein and aloe that cleanses colour-treated hair without stripping, leaving strands feather-soft and shiny.',
+    keyBenefits: [
+      'Cleanses without stripping colour or keratin',
+      'Silk protein smooths rough, tangled ends',
+      'Safe for daily wash on dry or wavy hair',
+    ],
+    bottleStyle: 'serum',
+  },
+  {
+    id: '24k-radiance-day-cream',
+    indexLabel: '08',
+    name: '24K Radiance Day Cream',
+    subtitle: 'Golden Glow · Daily Skin Barrier',
+    category: 'skin',
+    categoryLabel: 'Skin & Glow',
+    volume: '50 g',
+    holdOrFinish: 'Lightweight Hydration · Lit-From-Within',
+    priceInr: '₹549',
+    description:
+      'A whipped day cream with 24K gold flakes, vitamin C, and squalane that locks in moisture and leaves Rajkot skin with a lit-from-within bridal glow.',
+    keyBenefits: [
+      '24K gold flakes for an instant healthy glow',
+      'Squalane barrier care through dry winter months',
+      'Sits weightless under makeup and sunscreen',
+    ],
+    bottleStyle: 'jar',
+  },
+  {
+    id: 'brow-sculpt-setting-gel',
+    indexLabel: '09',
+    name: 'Precision Brow Sculpt Gel',
+    subtitle: 'Lamination-Style Hold · All-Day Set',
+    category: 'styling',
+    categoryLabel: 'Hair Styling',
+    volume: '15 ml',
+    holdOrFinish: 'Strong Hold · Clear Finish',
+    priceInr: '₹299',
+    description:
+      'A clear flexible brow gel with a fine wand that locks threaded brows into place for a laminated look that survives Rajkot heat and long wedding days.',
+    keyBenefits: [
+      'Lamination-style hold without stiffness',
+      'Fine wand catches every stray hair',
+      'Clear finish layers over bridal makeup',
+    ],
+    bottleStyle: 'serum',
+  },
 ];
 
 export function filterProductsByCategory(
@@ -758,7 +815,7 @@ export function buildProductWhatsAppUrl(
   const cleanNames = productNames.map((n) => n.trim()).filter(Boolean);
   const message =
     cleanNames.length > 0
-      ? `Hi Joie Salon (Rajkot), I would like to check availability / reserve these salon beauty products at your Jyoti Nagar studio: ${cleanNames.join(', ')}.`
-      : `Hi Joie Salon (Rajkot), I would like to inquire about your ladies salon hair & skin care products.`;
+      ? `Hi Nita’s Salon (Rajkot), I would like to check availability / reserve these salon beauty products at your Jyoti Nagar studio: ${cleanNames.join(', ')}.`
+      : `Hi Nita’s Salon (Rajkot), I would like to inquire about your ladies salon hair & skin care products.`;
   return `${baseBookingUrl}?text=${encodeURIComponent(message)}`;
 }

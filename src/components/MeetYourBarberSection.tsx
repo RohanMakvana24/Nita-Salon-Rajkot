@@ -45,8 +45,8 @@ export const MeetYourBarberSection: React.FC = () => {
   };
   const selectedServices = CONSULTATION_TOPICS.filter(topic => selectedTopics.includes(topic.id));
   const bookingNote = selectedServices.length
-    ? `Hi Joie Salon, I would like to book ${selectedServices.map(topic => topic.summary).join(' and ')}.`
-    : 'Hi Joie Salon, I would like to book an appointment.';
+    ? `Hi Nita’s Salon, I would like to book ${selectedServices.map(topic => topic.summary).join(' and ')}.`
+    : 'Hi Nita’s Salon, I would like to book an appointment.';
   const bookingUrl = `${BUSINESS_INFO.bookingUrl}?text=${encodeURIComponent(bookingNote)}`;
   const copyNote = async () => {
     try { await navigator.clipboard.writeText(bookingNote); setCopyStatus('copied'); }
@@ -67,12 +67,12 @@ export const MeetYourBarberSection: React.FC = () => {
               ]}
             />
           </div>
-          <a className="meet-salon__instagram" href={BUSINESS_INFO.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Visit Joie Salon on Instagram"><Instagram size={15} /><span>{BUSINESS_INFO.instagramHandle}</span><ArrowUpRight size={16} /></a>
+          <a className="meet-salon__instagram" href={BUSINESS_INFO.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Visit Nita’s Salon on Instagram"><Instagram size={15} /><span>{BUSINESS_INFO.instagramHandle}</span><ArrowUpRight size={16} /></a>
         </header>
 
         <div className="meet-salon__story">
           <div className="meet-salon__copy">
-            <span className="meet-salon__place"><span /> JOIE SALON · JYOTI NAGAR</span>
+            <span className="meet-salon__place"><span /> NITA’S SALON · JYOTI NAGAR</span>
             <h3>Effortless glam.<br /><span>Timeless grace.</span></h3>
             <p>A bouncy blowout for your week. A radiant bridal trial for your wedding day. A warm consultation before every session.</p>
             <p>We shape every look around your face, your hair texture, and what makes you feel most confident.</p>

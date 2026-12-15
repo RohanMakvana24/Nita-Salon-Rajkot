@@ -26,6 +26,9 @@ interface NameTransitionState {
   key: number;
 }
 
+const lineupLeft = Math.min(...STUDIO_PRODUCTS.map(({ box }) => box[0]));
+const lineupRight = Math.max(...STUDIO_PRODUCTS.map(({ box }) => box[1]));
+
 export const ProductsSection: React.FC = () => {
   const theme = useTheme();
   const isLight = theme === 'light';
@@ -374,7 +377,9 @@ export const ProductsSection: React.FC = () => {
   const bagCount = bagItems.length;
   const progressRatio = STUDIO_PRODUCTS.length > 1 ? currentIndex / (STUDIO_PRODUCTS.length - 1) : 0;
   const desktopSegW = Math.max(84, Math.round(117 * u));
-  const desktopTrackW = Math.max(200, layout.vw - Math.round(70 * u));
+  const visibleFrameW = layout.vw / Math.max(0.0001, layout.s);
+  const desktopTrackW =
+    Math.max(240, Math.min(lineupRight - lineupLeft, visibleFrameW - 360)) * layout.s;
   const desktopSegX = Math.round(progressRatio * Math.max(0, desktopTrackW - desktopSegW));
 
   const bgColor = isLight ? '#F7F5EE' : '#181F18';
@@ -406,7 +411,7 @@ export const ProductsSection: React.FC = () => {
         {/* Real-time WebGL 3D Studio Canvas */}
         <canvas
           ref={glCanvasRef}
-          aria-label="Joie Salon hair and skin care collection"
+          aria-label="Nita’s Salon hair and skin care collection"
           className={`absolute inset-0 h-full w-full touch-pan-y transition-opacity duration-[900ms] ease-out ${
             ready ? 'opacity-100' : 'opacity-0'
           }`}
@@ -420,7 +425,7 @@ export const ProductsSection: React.FC = () => {
           className="pointer-events-none absolute inset-0 z-[2] h-full w-full opacity-0"
         />
 
-        {/* Section Header matching Joie Salon's other sections (.site-container + eyebrow + BlurRevealHeading) */}
+        {/* Section Header matching Nita’s Salon's other sections (.site-container + eyebrow + BlurRevealHeading) */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] pt-10 sm:pt-12 md:pt-14">
           <div className="site-container flex items-start justify-between gap-4">
             <div>
@@ -511,8 +516,8 @@ export const ProductsSection: React.FC = () => {
                   paddingBottom: 'max(18px, env(safe-area-inset-bottom))',
                 }
               : {
-                  left: `${Math.round(35 * u)}px`,
-                  right: `${Math.round(35 * u)}px`,
+                  left: `${layout.frameX + lineupLeft * layout.s}px`,
+                  width: `${desktopTrackW}px`,
                   height: `${Math.max(76, Math.round(102 * u))}px`,
                 }
           }

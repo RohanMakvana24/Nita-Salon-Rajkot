@@ -1,6 +1,6 @@
-# Joie Salon — Next.js
+# Nita’s Salon — Next.js
 
-Website for Joie Salon, a ladies hair, skin and bridal studio in Rajkot, built with the Next.js App Router.
+Website for Nita’s Salon, a ladies hair, skin and bridal studio in Rajkot, built with the Next.js App Router.
 
 ## Run locally
 

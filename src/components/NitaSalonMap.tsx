@@ -29,7 +29,7 @@ async function loadLeafletWithRetry(attempts = 3): Promise<typeof Leaflet> {
   throw lastError;
 }
 
-export const JoieSalonMap: React.FC = () => {
+export const NitaSalonMap: React.FC = () => {
   const theme = useTheme();
   const isLight = theme === 'light';
 
@@ -110,7 +110,7 @@ export const JoieSalonMap: React.FC = () => {
         marker.bindPopup(
           `
           <div style="font-family:system-ui,-apple-system,sans-serif;min-width:190px;padding:2px 0;">
-            <div style="font-weight:700;font-size:13px;color:#394638;letter-spacing:0.03em;">JOIE SALON · FOR LADIES</div>
+            <div style="font-weight:700;font-size:13px;color:#394638;letter-spacing:0.03em;">NITA’S SALON · FOR LADIES</div>
             <div style="font-size:11.5px;color:#545A4F;margin-top:3px;line-height:1.4;">Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Rajkot</div>
             <div style="font-size:11px;color:#79543C;margin-top:4px;">Mon–Sun · 10:00 AM – 8:00 PM</div>
           </div>
@@ -246,8 +246,8 @@ export const JoieSalonMap: React.FC = () => {
           type="button"
           onClick={handleRecenter}
           disabled={mapStatus !== 'ready'}
-          aria-label="Recenter map on Joie Salon"
-          title="Recenter on Joie Salon"
+          aria-label="Recenter map on Nita’s Salon"
+          title="Recenter on Nita’s Salon"
           className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#737B4C]/12 disabled:opacity-35 transition-colors cursor-pointer"
         >
           <LocateFixed size={14} />

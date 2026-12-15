@@ -37,7 +37,7 @@ test('filterServicesByCategory returns all 10 items for "all" and filters subset
   assert.ok(bridal.every((s) => s.category === 'bridal'));
 });
 
-test('validatePublicCopyCompliance passes for official Joie Salon Rajkot data and catches unconfirmed prices or unrelated domain', () => {
+test('validatePublicCopyCompliance passes for official Nita’s Salon Rajkot data and catches unconfirmed prices or unrelated domain', () => {
   const compliance = validatePublicCopyCompliance(SERVICE_ITEMS, FAITHFUL_REVIEWS, BUSINESS_INFO);
   assert.equal(compliance.valid, true);
   assert.deepEqual(compliance.violations, []);
@@ -74,10 +74,10 @@ test('clampHeroCropConfig constrains scale, offset, and overlap within safe resp
   assert.equal(DEFAULT_HERO_CROP.cutoutMode, 'vector_studio_cutout');
 });
 
-test('buildHairSalonSchemaJsonLd includes verified Joie Salon Rajkot fields without fabricated ratings or hours', () => {
+test('buildHairSalonSchemaJsonLd includes verified Nita’s Salon Rajkot fields without fabricated ratings or hours', () => {
   const schema = buildHairSalonSchemaJsonLd(BUSINESS_INFO) as Record<string, unknown>;
   assert.equal(schema['@type'], 'HairSalon');
-  assert.equal(schema.name, 'Joie Salon');
+  assert.equal(schema.name, 'Nita’s Salon');
   assert.equal(schema.telephone, '+91-82828-48453');
   assert.equal('aggregateRating' in schema, false);
   assert.equal('openingHours' in schema, false);
@@ -124,18 +124,18 @@ test('getNextThemeMode and getThemePaletteTokens toggle cleanly between dark and
 
 test('filterProductsByCategory and buildProductWhatsAppUrl filter and format salon products accurately', () => {
   const allProducts = filterProductsByCategory(PRODUCT_ITEMS, 'all');
-  assert.equal(allProducts.length, 6);
+  assert.equal(allProducts.length, 9);
 
   const hairProducts = filterProductsByCategory(PRODUCT_ITEMS, 'hair');
-  assert.equal(hairProducts.length, 2);
+  assert.equal(hairProducts.length, 3);
   assert.ok(hairProducts.every((p) => p.category === 'hair'));
 
   const stylingProducts = filterProductsByCategory(PRODUCT_ITEMS, 'styling');
-  assert.equal(stylingProducts.length, 2);
+  assert.equal(stylingProducts.length, 3);
   assert.ok(stylingProducts.every((p) => p.category === 'styling'));
 
   const skinProducts = filterProductsByCategory(PRODUCT_ITEMS, 'skin');
-  assert.equal(skinProducts.length, 2);
+  assert.equal(skinProducts.length, 3);
   assert.ok(skinProducts.every((p) => p.category === 'skin'));
 
   const waUrl = buildProductWhatsAppUrl(['Matte Molding Hair Clay', 'Moroccan Argan & Rose Hair Elixir']);

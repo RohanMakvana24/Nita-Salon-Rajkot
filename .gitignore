@@ -10,3 +10,4 @@ dist/
 
 # Local design review screenshots (website assets live in public/).
 /*.png
+.opencode

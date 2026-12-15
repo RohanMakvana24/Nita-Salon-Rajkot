@@ -53,7 +53,7 @@ export const TransformationGallerySection = () => {
               ]}
             />
             <p className={`mt-4 max-w-xl text-sm leading-relaxed sm:text-base ${isLight ? 'text-[#545A4F]' : 'text-[#A3AC96]'}`}>
-              Explore signature hairstyles, balayage colour, hydra-glow facials, nail art, and bridal looks crafted at Joie Salon.
+              Explore signature hairstyles, balayage colour, hydra-glow facials, nail art, and bridal looks crafted at Nita’s Salon.
             </p>
           </div>
           <a

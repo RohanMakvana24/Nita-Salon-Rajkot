@@ -17,7 +17,7 @@ export const FloatingWhatsAppWidget: React.FC = () => {
   }, []);
 
   const whatsappMessage = encodeURIComponent(
-    'Hi Joie Salon! I would like to book an appointment at your Jyoti Nagar, Rajkot ladies salon.'
+    'Hi Nita’s Salon! I would like to book an appointment at your Jyoti Nagar, Rajkot ladies salon.'
   );
   const whatsappUrl = `${BUSINESS_INFO.bookingUrl}?text=${whatsappMessage}`;
 
@@ -28,7 +28,7 @@ export const FloatingWhatsAppWidget: React.FC = () => {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Joie Salon on WhatsApp"
+        aria-label="Chat with Nita’s Salon on WhatsApp"
         className="salon-booking-launcher focus-ring"
       >
         <FaWhatsapp size={28} aria-hidden="true" />

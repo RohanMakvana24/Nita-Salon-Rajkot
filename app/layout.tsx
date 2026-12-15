@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     'hydra glow facial rajkot',
     'gel nail art rajkot',
     'layer haircut ladies rajkot',
-    'joie salon rajkot',
+    'nita salon rajkot',
   ],
   ...(SITE_URL ? {
     metadataBase: new URL(SITE_URL),
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
         url: '/assets/brand/joie-salon-luxury-card.jpg',
         width: 1200,
         height: 630,
-        alt: 'Joie Salon Rajkot - Ladies Hair, Skin and Bridal Studio',
+        alt: 'Nita’s Salon Rajkot - Ladies Hair, Skin and Bridal Studio',
       },
     ],
   },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: SEO_TITLE,
     description:
-      'Book your next haircut, balayage, hydra facial, or bridal consultation at Joie Salon, Rajkot. Call +91 82828 48453.',
+      'Book your next haircut, balayage, hydra facial, or bridal consultation at Nita’s Salon, Rajkot. Call +91 82828 48453.',
     images: ['/assets/brand/joie-salon-luxury-card.jpg'],
   },
   icons: {

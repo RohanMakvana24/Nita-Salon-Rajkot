@@ -1072,7 +1072,7 @@ export const OurBridalsSection: React.FC = () => {
             }}
           >
             <div className="bridal-slip__head">
-              <div className="bridal-slip__logo">JOIE SALON</div>
+              <div className="bridal-slip__logo">NITA’S SALON</div>
               <span className="bridal-cap">Bridal Studio · Rajkot</span>
               <span className="bridal-cap">
                 Look {pad(active + 1)} — {activeLook.name}

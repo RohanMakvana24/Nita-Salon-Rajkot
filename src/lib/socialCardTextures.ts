@@ -237,7 +237,7 @@ export async function createSocialCardTextures(
   rounded(c, 68, 242, 122, 122, 61, '#394638');
   strokedRounded(c, 68, 242, 122, 122, 61, '#B9A36A', 3);
   if (logo) c.drawImage(logo, 90, 259, 78, 88);
-  text(c, 'Joie Salon', 218, 290, 44, ink, 600);
+  text(c, 'Nita’s Salon', 218, 290, 44, ink, 600);
   text(c, profile.handle, 218, 340, 29, muted, 500, 'Plus Jakarta Sans');
 
   // Visual preview stage (y = 402..804)
@@ -285,7 +285,7 @@ export async function createSocialCardTextures(
     );
     rounded(c, 114, 722, 46, 46, 23, '#737B4C');
     text(c, (review?.name ?? 'J')[0], 128, 755, 27, '#FFFFFF', 700);
-    text(c, review?.name ?? 'Joie Salon Client', 176, 754, 26, dark ? '#B9A36A' : '#394638', 600, 'Plus Jakarta Sans');
+    text(c, review?.name ?? 'Nita’s Salon Client', 176, 754, 26, dark ? '#B9A36A' : '#394638', 600, 'Plus Jakarta Sans');
     c.textAlign = 'right';
     text(c, 'Verified Google Review', 910, 754, 22, dark ? '#A3AC96' : '#79543C', 500, 'Plus Jakarta Sans');
     c.textAlign = 'left';
@@ -323,7 +323,7 @@ export async function createSocialCardTextures(
   drawCtaButton(c, profile.action, dark);
 
   // Micro footer
-  text(c, 'JOIE SALON · SOCIAL CLUB', 68, 1396, 19, muted, 600, 'Plus Jakarta Sans');
+  text(c, 'NITA’S SALON · SOCIAL CLUB', 68, 1396, 19, muted, 600, 'Plus Jakarta Sans');
   c.textAlign = 'right';
   text(c, 'DRAG · TAP TO FLIP', 956, 1396, 19, muted, 600, 'Plus Jakarta Sans');
   c.textAlign = 'left';
@@ -354,7 +354,7 @@ export async function createSocialCardTextures(
   b.textAlign = 'center';
 
   if (logo) b.drawImage(logo, 412, 300, 200, 226);
-  text(b, 'JOIE SALON', 512, 636, 74, '#F7F5EE', 600, 'Cinzel');
+  text(b, 'NITA’S SALON', 512, 636, 74, '#F7F5EE', 600, 'Cinzel');
   text(b, 'HAIR · SKIN · BRIDAL · RAJKOT', 512, 694, 26, gold, 600, 'Plus Jakarta Sans');
 
   b.beginPath();
@@ -371,7 +371,7 @@ export async function createSocialCardTextures(
 
   b.textAlign = 'left';
   drawCtaButton(b, profile.action, true);
-  text(b, 'JOIE SALON · SOCIAL CLUB', 68, 1396, 19, '#A3AC96', 600, 'Plus Jakarta Sans');
+  text(b, 'NITA’S SALON · SOCIAL CLUB', 68, 1396, 19, '#A3AC96', 600, 'Plus Jakarta Sans');
   b.textAlign = 'right';
   text(b, 'OFFICIAL CIRCLE', 956, 1396, 19, '#A3AC96', 600, 'Plus Jakarta Sans');
   b.textAlign = 'left';
@@ -396,7 +396,7 @@ export async function createSocialCardTextures(
   s.stroke();
   s.setLineDash([]);
   s.textAlign = 'center';
-  text(s, 'JOIE · SALON', 120, 58, 28, '#B9A36A', 600, 'Cinzel');
+  text(s, 'NITA’S · SALON', 120, 58, 28, '#B9A36A', 600, 'Cinzel');
 
   return { front, back, strap };
 }

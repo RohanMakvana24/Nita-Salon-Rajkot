@@ -189,7 +189,7 @@ export function SocialLanyardCard({
       >
         <div className="social-lanyard__swing">
           <div className="social-lanyard__strap" aria-hidden="true">
-            <span>JOIE</span>
+            <span>NITA’S</span>
           </div>
           <div className="social-lanyard__turn" style={{ '--card-turn': back ? '180deg' : '0deg' } as CSSProperties}>
             <div className="social-lanyard__front" inert={back || status === 'ready'} aria-hidden={back || status === 'ready' || undefined}>
@@ -197,7 +197,7 @@ export function SocialLanyardCard({
             </div>
             <div className="social-lanyard__back" inert={!back || status === 'ready'} aria-hidden={!back || status === 'ready' || undefined}>
               <Scissors size={32} strokeWidth={1.4} aria-hidden="true" />
-              <span>JOIE SALON</span>
+              <span>NITA’S SALON</span>
               <h3>
                 Good style.
                 <br />
@@ -227,7 +227,7 @@ export function SocialLanyardCard({
           <RotateCw size={13} aria-hidden="true" />
           <span>{back ? 'Front' : 'Turn card'}</span>
         </button>
-        <a href={profile.href} target="_blank" rel="noopener noreferrer" aria-label={`${profile.action} — Joie Salon`}>
+        <a href={profile.href} target="_blank" rel="noopener noreferrer" aria-label={`${profile.action} — Nita’s Salon`}>
           {profile.action.replace(' on ', ' ')}
           <ArrowUpRight size={13} aria-hidden="true" />
         </a>

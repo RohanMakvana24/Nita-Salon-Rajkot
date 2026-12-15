@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { StudioModelKey } from './productCatalog';
+import type { StudioModelKey } from './productCatalog';
 
 /**
  * Generates a 512x512 subtle random-grain plaster bump texture for the matte backdrop sphere and floor balls.
@@ -112,7 +112,7 @@ outgoingLight *= 1.0 - 0.42 * occK * ( 0.55 + 0.45 * occN );
 
 /**
  * Draws a 4x high-DPI matte gold paper label texture (#EAC566, subtle paper grain, edge shade,
- * centered Lora wordmark "Joie Salon", short rule, and two small-caps descriptor lines).
+ * centered Lora wordmark "Nita’s Salon", short rule, and two small-caps descriptor lines).
  */
 export function createGoldLabelTexture(
   line1: string,
@@ -163,8 +163,8 @@ export function createGoldLabelTexture(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Wordmark "Joie Salon" in Lora 500 (~27% of label height, fitted to 84% width)
-    const brandText = 'Joie Salon';
+    // Wordmark "Nita’s Salon" in Lora 500 (~27% of label height, fitted to 84% width)
+    const brandText = 'Nita’s Salon';
     let brandSize = Math.round(baseH * 0.27);
     ctx.font = `500 ${brandSize}px "Lora", Georgia, serif`;
     const measured = ctx.measureText(brandText).width;
@@ -226,140 +226,114 @@ export function createGoldLabelTexture(
   return tex;
 }
 
-/**
- * Smooth turned ivory matte cylinder built with LatheGeometry (replaces the faceted scan for the pillar slot).
- */
-export function createPillarVessel(radius: number, height: number): THREE.Group {
-  const group = new THREE.Group();
-  const bevel = Math.min(0.03 * Math.max(radius, height), radius * 0.12);
-  const pts: THREE.Vector2[] = [
-    new THREE.Vector2(0.001, 0),
-    new THREE.Vector2(radius - bevel, 0),
-    new THREE.Vector2(radius - bevel * 0.3, bevel * 0.25),
-    new THREE.Vector2(radius, bevel),
-    new THREE.Vector2(radius, height - bevel),
-    new THREE.Vector2(radius - bevel * 0.3, height - bevel * 0.25),
-    new THREE.Vector2(radius - bevel, height),
-    new THREE.Vector2(radius * 0.72, height - bevel * 0.15),
-    new THREE.Vector2(0.001, height - bevel * 0.18),
-  ];
+const vesselColors: Record<StudioModelKey, number> = {
+  jar: 0xbab198,
+  dropper: 0x94542f,
+  spray: 0x797f5a,
+  tube: 0x57554c,
+  mist: 0xb16f70,
+  pump: 0xe2ccab,
+  bottle: 0xcfc3a8,
+  compact: 0xa8987c,
+  wand: 0x4a423a,
+};
 
-  const geom = new THREE.LatheGeometry(pts, 96);
-  geom.computeVertexNormals();
-
-  const waxMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0xcdb78c),
-    roughness: 0.55,
-    metalness: 0.0,
-    sheen: 0.35,
-    sheenRoughness: 0.6,
-    sheenColor: new THREE.Color(0xfff8ea),
-    envMapIntensity: 0.6,
-  });
-  applyFloorOcclusion(waxMat, height);
-
-  const body = new THREE.Mesh(geom, waxMat);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  group.add(body);
-
-  // Subtle recessed dark botanical accent cap stem at center top (5% of H, matching silhouette)
-  const stemH = height * 0.05;
-  const stemGeom = new THREE.CylinderGeometry(radius * 0.04, radius * 0.048, stemH, 16);
-  const stemMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2c1d,
-    roughness: 0.82,
-    metalness: 0.05,
-  });
-  const stem = new THREE.Mesh(stemGeom, stemMat);
-  stem.position.y = height + stemH * 0.4;
-  stem.castShadow = true;
-  group.add(stem);
-
-  return group;
-}
-
-/**
- * High-fidelity procedural LatheGeometry fallback vessels in case any remote GLB fails to download.
- */
-export function createFallbackVessel(
+export function createSalonVessel(
   key: StudioModelKey,
   radius: number,
-  height: number,
-  materialKind: 'ceramic' | 'wax' | 'silver'
+  height: number
 ): THREE.Group {
-  if (key === 'pillar') {
-    return createPillarVessel(radius, height);
-  }
-
   const group = new THREE.Group();
-  let pts: THREE.Vector2[];
+  group.name = `salon-vessel-${key}`;
 
-  if (key === 'reed') {
-    pts = [
-      new THREE.Vector2(0.001, 0),
-      new THREE.Vector2(radius * 0.88, 0),
-      new THREE.Vector2(radius * 0.98, height * 0.08),
-      new THREE.Vector2(radius, height * 0.58),
-      new THREE.Vector2(radius * 0.82, height * 0.78),
-      new THREE.Vector2(radius * 0.36, height * 0.88),
-      new THREE.Vector2(radius * 0.34, height * 0.96),
-      new THREE.Vector2(radius * 0.4, height * 0.99),
-      new THREE.Vector2(radius * 0.28, height),
-      new THREE.Vector2(0.001, height * 0.92),
-    ];
-  } else if (key === 'tea') {
-    pts = [
-      new THREE.Vector2(0.001, 0),
-      new THREE.Vector2(radius * 0.9, 0),
-      new THREE.Vector2(radius, height * 0.07),
-      new THREE.Vector2(radius, height * 0.66),
-      new THREE.Vector2(radius * 0.95, height * 0.7),
-      new THREE.Vector2(radius * 0.88, height * 0.78),
-      new THREE.Vector2(radius * 0.55, height * 0.86),
-      new THREE.Vector2(radius * 0.12, height * 0.89),
-      new THREE.Vector2(radius * 0.2, height * 0.95),
-      new THREE.Vector2(radius * 0.14, height),
-      new THREE.Vector2(0.001, height),
-    ];
-  } else {
-    const lidSplit = key === 'vanilla' ? 0.74 : 0.86;
-    pts = [
-      new THREE.Vector2(0.001, 0),
-      new THREE.Vector2(radius * 0.92, 0),
-      new THREE.Vector2(radius, height * 0.05),
-      new THREE.Vector2(radius, height * (lidSplit - 0.02)),
-      new THREE.Vector2(radius * 0.96, height * lidSplit),
-      new THREE.Vector2(radius * 0.99, height * (lidSplit + 0.02)),
-      new THREE.Vector2(radius * 0.98, height * 0.96),
-      new THREE.Vector2(radius * 0.9, height),
-      new THREE.Vector2(0.001, height),
-    ];
+  const addMesh = (geometry: THREE.BufferGeometry, color: number, roughness: number, metalness = 0) => {
+    const material = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    applyFloorOcclusion(material, height);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+
+  const addProfile = (profile: [number, number][], color: number, roughness: number, metalness = 0) => {
+    const points = profile.map(([r, y]) => new THREE.Vector2(r * radius, y * height));
+    return addMesh(new THREE.LatheGeometry(points, 64), color, roughness, metalness);
+  };
+
+  const color = vesselColors[key];
+  const gold = 0xb19865;
+  const dark = 0x302c25;
+
+  if (key === 'jar') {
+    addProfile([[0, 0], [0.89, 0], [0.98, 0.035], [1, 0.075], [1, 0.73], [0.94, 0.77], [0, 0.77]], color, 0.37);
+    addProfile([[0, 0.755], [0.96, 0.755], [1, 0.79], [1, 0.94], [0.97, 0.98], [0.88, 1], [0, 1]], dark, 0.42);
+    addProfile([[0.99, 0.77], [1.005, 0.78], [1.005, 0.80], [0.99, 0.81]], gold, 0.29, 0.62);
+    return group;
   }
 
-  const geom = new THREE.LatheGeometry(pts, 72);
-  geom.computeVertexNormals();
+  if (key === 'bottle') {
+    addProfile([
+      [0, 0], [0.82, 0], [0.92, 0.012], [0.97, 0.03], [0.99, 0.06], [1, 0.1],
+      [1, 0.62], [0.97, 0.665], [0.89, 0.695], [0.62, 0.725], [0.5, 0.745], [0.5, 0.8], [0, 0.8],
+    ], color, 0.32);
+    addProfile([[0, 0.79], [0.54, 0.79], [0.55, 0.805], [0.55, 0.86], [0.5, 0.875], [0, 0.875]], gold, 0.3, 0.6);
+    addProfile([[0, 0.87], [0.47, 0.87], [0.48, 0.882], [0.48, 0.985], [0.45, 1], [0, 1]], dark, 0.4);
+    return group;
+  }
 
-  const mat =
-    materialKind === 'silver'
-      ? new THREE.MeshStandardMaterial({
-          color: 0xd8d5ce,
-          metalness: 0.88,
-          roughness: 0.32,
-          envMapIntensity: 2.2,
-        })
-      : new THREE.MeshStandardMaterial({
-          color: 0xf4e8d2,
-          roughness: 0.28,
-          metalness: 0.02,
-          envMapIntensity: 0.95,
-        });
+  if (key === 'compact') {
+    addProfile([[0, 0], [0.88, 0], [0.98, 0.02], [1, 0.05], [1, 0.5], [0.97, 0.53], [0, 0.53]], color, 0.35);
+    addProfile([[0, 0.52], [0.99, 0.52], [1, 0.545], [1, 0.8], [0.96, 0.85], [0.78, 0.9], [0, 0.9]], dark, 0.42);
+    addProfile([[0.9, 0.87], [0.94, 0.878], [0.94, 0.895], [0.9, 0.903]], gold, 0.28, 0.7);
+    return group;
+  }
 
-  applyFloorOcclusion(mat, height);
-  const mesh = new THREE.Mesh(geom, mat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  group.add(mesh);
+  if (key === 'wand') {
+    addProfile([[0, 0], [0.8, 0], [0.88, 0.012], [0.9, 0.035], [0.9, 0.54], [0.86, 0.565], [0, 0.565]], color, 0.34);
+    addProfile([[0, 0.555], [0.84, 0.555], [0.85, 0.575], [0.85, 0.78], [0.78, 0.8], [0, 0.8]], gold, 0.28, 0.65);
+    addProfile([[0, 0.79], [0.72, 0.79], [0.74, 0.81], [0.74, 0.97], [0.68, 1], [0, 1]], dark, 0.4);
+    return group;
+  }
+
+  if (key === 'tube') {
+    addProfile([[0, 0], [0.69, 0], [0.74, 0.015], [0.74, 0.17], [0.7, 0.185], [0, 0.185]], dark, 0.38);
+    const tube = addProfile([[0, 0.17], [0.62, 0.17], [0.8, 0.20], [0.96, 0.25], [1, 0.32], [1, 0.76], [0.98, 0.84], [0.9, 0.95], [0, 0.95]], color, 0.43);
+    const positions = tube.geometry.getAttribute('position');
+    for (let index = 0; index < positions.count; index++) {
+      const taper = THREE.MathUtils.smoothstep(positions.getY(index) / height, 0.77, 0.95);
+      positions.setZ(index, positions.getZ(index) * (1 - 0.83 * taper));
+    }
+    tube.geometry.computeVertexNormals();
+    const crimp = addMesh(new THREE.BoxGeometry(radius * 1.8, height * 0.06, radius * 0.31), color, 0.47);
+    crimp.position.y = height * 0.97;
+    return group;
+  }
+
+  const shoulder = key === 'dropper' ? 0.65 : 0.76;
+  addProfile([
+    [0, 0], [0.85, 0], [0.95, 0.012], [0.99, 0.028], [1, 0.055],
+    [1, shoulder], [0.98, shoulder + 0.027], [0.87, shoulder + 0.047],
+    [0.57, shoulder + 0.068], [0.49, shoulder + 0.085], [0, shoulder + 0.085],
+  ], color, key === 'dropper' ? 0.24 : 0.36);
+  addProfile([[0, shoulder + 0.07], [0.55, shoulder + 0.07], [0.56, shoulder + 0.08],
+    [0.56, shoulder + 0.14], [0.51, shoulder + 0.15], [0, shoulder + 0.15]], gold, 0.29, 0.65);
+
+  if (key === 'dropper') {
+    addProfile([[0, 0.79], [0.41, 0.79], [0.4, 0.90], [0.36, 0.955], [0.28, 0.987], [0.15, 1], [0, 1]], dark, 0.58);
+  } else if (key === 'pump') {
+    addProfile([[0, 0.89], [0.22, 0.89], [0.22, 0.965], [0, 0.965]], dark, 0.33);
+    const lever = addMesh(new THREE.BoxGeometry(radius * 0.54, height * 0.043, radius * 1.18), dark, 0.34);
+    lever.position.set(0, height * 0.9785, radius * 0.29);
+    lever.rotation.y = -0.55;
+  } else {
+    const actuator = key === 'mist' ? 0xe2c5ab : dark;
+    addProfile([[0, 0.89], [0.39, 0.89], [0.39, 0.982], [0.36, 0.997], [0.31, 1], [0, 1]], actuator, 0.37);
+    const nozzle = addMesh(new THREE.CylinderGeometry(radius * 0.082, radius * 0.082, radius * 0.027, 24), dark, 0.48);
+    nozzle.rotation.x = Math.PI / 2;
+    nozzle.position.set(0, height * 0.953, radius * 0.39);
+  }
+
   return group;
 }
 
@@ -375,7 +349,7 @@ export function createCurvedLabelMesh(
   line1: string,
   line2: string,
   maxAnisotropy: number
-): THREE.Mesh {
+): THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial> {
   vesselRoot.updateMatrixWorld(true);
   const raycaster = new THREE.Raycaster();
   const origin = new THREE.Vector3();
@@ -430,47 +404,4 @@ export function createCurvedLabelMesh(
   mesh.receiveShadow = true;
   mesh.name = 'product-gold-label';
   return mesh;
-}
-
-/**
- * Creates 9 slender wooden diffuser reeds fanning from the bottle neck to calibrated world tip points.
- */
-export function createReedsGroup(
-  bottleRadius: number,
-  bottleHeight: number,
-  localTipTargets: THREE.Vector3[]
-): THREE.Group {
-  const group = new THREE.Group();
-  const reedMat = new THREE.MeshStandardMaterial({
-    color: 0xc9a673,
-    roughness: 0.7,
-    metalness: 0.0,
-    envMapIntensity: 0.4,
-  });
-
-  const up = new THREE.Vector3(0, 1, 0);
-  const neckY = bottleHeight * 0.98;
-  const neckSpread = bottleRadius * 0.14;
-
-  localTipTargets.forEach((tip, i) => {
-    const angle = (i / localTipTargets.length) * Math.PI * 2 + 0.4;
-    const rOff = ((i % 3) / 2.5) * neckSpread;
-    const neckPt = new THREE.Vector3(Math.cos(angle) * rOff, neckY, Math.sin(angle) * rOff);
-
-    const dir = tip.clone().sub(neckPt).normalize();
-    // Extend 0.1 H down inside the bottle neck
-    const basePt = neckPt.clone().addScaledVector(dir, -bottleHeight * 0.1);
-    const length = basePt.distanceTo(tip);
-    const stickRadius = 0.028 + (i % 3) * 0.002;
-
-    const geom = new THREE.CylinderGeometry(stickRadius * 0.92, stickRadius, length, 10);
-    const mesh = new THREE.Mesh(geom, reedMat);
-    mesh.position.copy(basePt).add(tip).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(up, dir);
-    mesh.castShadow = true;
-    mesh.receiveShadow = false;
-    group.add(mesh);
-  });
-
-  return group;
 }

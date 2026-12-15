@@ -12,15 +12,15 @@ import { BlurRevealHeading } from './ui/blur-reveal-heading';
 import './SocialMediaSection.css';
 
 // Temporary search destinations approved by the owner until exact profiles are supplied.
-const FACEBOOK_URL = 'https://www.facebook.com/search/top?q=Joie%20Salon%20Rajkot';
-const YOUTUBE_URL = 'https://www.youtube.com/results?search_query=Joie+Salon+Rajkot';
+const FACEBOOK_URL = 'https://www.facebook.com/search/top?q=Nita’s%20Salon%20Rajkot';
+const YOUTUBE_URL = 'https://www.youtube.com/results?search_query=Nita’s+Salon+Rajkot';
 const featuredReview = FAITHFUL_REVIEWS[0];
 const CARD_REVIEW = featuredReview ? { name: featuredReview.reviewerName, quote: featuredReview.verbatimQuote } : undefined;
 const PROFILES = [
   { id: 'instagram', platform: 'Instagram', Icon: FaInstagram, handle: BUSINESS_INFO.instagramHandle, category: 'THE DAILY EDIT', headline: 'Your next look starts here.', description: 'Fresh glam, style inspiration, and life behind the chair.', action: 'Follow on Instagram', href: BUSINESS_INFO.instagramUrl },
-  { id: 'facebook', platform: 'Facebook', Icon: FaFacebookF, handle: 'Joie Salon · Rajkot', category: 'THE LOCAL CONNECTION', headline: 'Good company. Great style.', description: 'Salon updates and familiar faces from your neighbourhood.', action: 'Follow on Facebook', href: FACEBOOK_URL },
+  { id: 'facebook', platform: 'Facebook', Icon: FaFacebookF, handle: 'Nita’s Salon · Rajkot', category: 'THE LOCAL CONNECTION', headline: 'Good company. Great style.', description: 'Salon updates and familiar faces from your neighbourhood.', action: 'Follow on Facebook', href: FACEBOOK_URL },
   { id: 'google', platform: 'Google', Icon: FcGoogle, handle: 'Jyoti Nagar, Rajkot', category: 'REAL CLIENT STORIES', headline: 'Your words mean a lot.', description: 'Tell us about your visit. We would love to hear it.', action: 'Review us on Google', href: BUSINESS_INFO.googleReviewsUrl },
-  { id: 'youtube', platform: 'YouTube', Icon: FaYoutube, handle: 'Joie Salon', category: 'STYLE IN MOTION', headline: 'A closer look at the craft.', description: 'The details, the process, and the finishing touches.', action: 'Subscribe on YouTube', href: YOUTUBE_URL },
+  { id: 'youtube', platform: 'YouTube', Icon: FaYoutube, handle: 'Nita’s Salon', category: 'STYLE IN MOTION', headline: 'A closer look at the craft.', description: 'The details, the process, and the finishing touches.', action: 'Subscribe on YouTube', href: YOUTUBE_URL },
 ];
 
 function CardClip({ id }: { id: string }) {
@@ -75,7 +75,7 @@ export function SocialMediaSection() {
       <div className="salon-social__inner">
         <header className="salon-social__header">
           <div>
-            <p className="salon-social__eyebrow"><span />THE JOIE SALON SOCIAL CLUB</p>
+            <p className="salon-social__eyebrow"><span />THE NITA’S SALON SOCIAL CLUB</p>
             <BlurRevealHeading
               id="social-heading"
               segments={[
@@ -84,11 +84,11 @@ export function SocialMediaSection() {
               ]}
             />
           </div>
-          <div className="salon-social__intro"><p>The conversation continues beyond the chair.<br />Find your inspiration. Share your experience.<br />Stay part of the Joie Salon circle.</p><a href={BUSINESS_INFO.instagramUrl} target="_blank" rel="noopener noreferrer">{BUSINESS_INFO.instagramHandle}<ArrowUpRight size={15} aria-hidden="true" /></a></div>
+          <div className="salon-social__intro"><p>The conversation continues beyond the chair.<br />Find your inspiration. Share your experience.<br />Stay part of the Nita’s Salon circle.</p><a href={BUSINESS_INFO.instagramUrl} target="_blank" rel="noopener noreferrer">{BUSINESS_INFO.instagramHandle}<ArrowUpRight size={15} aria-hidden="true" /></a></div>
         </header>
 
         <div className="community-deck">
-          <div ref={stageRef} className="community-deck__stage" role="group" aria-label="Joie Salon social profiles" onKeyDown={event => {
+          <div ref={stageRef} className="community-deck__stage" role="group" aria-label="Nita’s Salon social profiles" onKeyDown={event => {
             if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
             event.preventDefault();
             const next = event.key === 'Home' ? 0 : event.key === 'End' ? PROFILES.length - 1 : (active + (event.key === 'ArrowRight' ? 1 : -1) + PROFILES.length) % PROFILES.length;
@@ -108,15 +108,15 @@ export function SocialMediaSection() {
                   <article className="community-card" aria-labelledby={`social-${profile.id}-title`}>
                     <CardClip id={profile.id} />
                     <div className="community-card__top"><span><profile.Icon aria-hidden="true" />{profile.platform}</span><span>0{index + 1}</span></div>
-                    <div className="community-card__identity"><span><img src="/assets/brand/joie-salon-icon-gold.webp" width="27" height="30" alt="Joie Salon" loading="lazy" /></span><div><h3 id={`social-${profile.id}-title`}>Joie Salon</h3><p>{profile.handle}</p></div></div>
+                    <div className="community-card__identity"><span><img src="/assets/brand/joie-salon-icon-gold.webp" width="27" height="30" alt="Nita’s Salon" loading="lazy" /></span><div><h3 id={`social-${profile.id}-title`}>Nita’s Salon</h3><p>{profile.handle}</p></div></div>
                     <div className={`community-card__preview community-card__preview--${profile.id}`}>
                       {profile.id === 'instagram' && <div className="community-card__photos">{['sangeet-caramel-glam', 'reception-couture-blowout', 'haldi-dewy-glow'].map((name, i) => <span key={name}><SkeletonImage src={`/assets/bridals/${name}.png`} alt={['Sangeet glam look', 'Couture blowout styling', 'Haldi dewy glow look'][i]} loading="lazy" /></span>)}</div>}
                       {profile.id === 'facebook' && <div className="community-card__community"><FaFacebookF aria-hidden="true" /><span>OUR KIND OF COMMUNITY</span><strong>Rooted in Rajkot.<br />Connected by style.</strong><span><MapPin size={10} aria-hidden="true" />Jyoti Nagar, Rajkot</span></div>}
                       {profile.id === 'google' && <div className="community-card__review"><Quote size={19} strokeWidth={1.3} aria-hidden="true" /><blockquote>{featuredReview?.verbatimQuote}</blockquote><span><i aria-hidden="true">{featuredReview?.reviewerName?.[0] ?? 'J'}</i>{featuredReview?.reviewerName}<span>Google review</span></span></div>}
-                      {profile.id === 'youtube' && <div className="community-card__video"><SkeletonImage src="/assets/bridals/royal-maroon-bridal.png" alt="Joie Salon bridal styling showcase" loading="lazy" /><span><Play size={12} fill="currentColor" aria-hidden="true" /></span><small>INSIDE THE CHAIR</small></div>}
+                      {profile.id === 'youtube' && <div className="community-card__video"><SkeletonImage src="/assets/bridals/royal-maroon-bridal.png" alt="Nita’s Salon bridal styling showcase" loading="lazy" /><span><Play size={12} fill="currentColor" aria-hidden="true" /></span><small>INSIDE THE CHAIR</small></div>}
                     </div>
                     <div className="community-card__editorial"><span>{profile.category}</span><h4>{profile.headline}</h4><p>{profile.description}</p></div>
-                    <a className="community-card__follow" href={profile.href} target="_blank" rel="noopener noreferrer" aria-label={`${profile.action} — Joie Salon`}>{profile.action}<ArrowUpRight size={15} aria-hidden="true" /></a>
+                    <a className="community-card__follow" href={profile.href} target="_blank" rel="noopener noreferrer" aria-label={`${profile.action} — Nita’s Salon`}>{profile.action}<ArrowUpRight size={15} aria-hidden="true" /></a>
                   </article>
                   </SocialLanyardCard>
                 </div>

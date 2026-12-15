@@ -168,7 +168,7 @@ export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps
     <section
       id="top"
       data-lighting={lighting}
-      aria-label="Nita's Salon Interactive Bridal Studio"
+      aria-label="Nita’s Salon Interactive Bridal Studio"
       className="bridal-studio relative flex flex-col justify-between transition-colors duration-700"
     >
       {/* Pure Seamless Atmospheric Light behind Centered Bride (Zero Background Lines) */}

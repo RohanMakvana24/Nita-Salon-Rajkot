@@ -1,4 +1,4 @@
-// Selected Google reviews supplied for Joie Salon, Rajkot.
+// Selected Google reviews supplied for Nita's Salon, Rajkot.
 export const SUPPLIED_GOOGLE_REVIEWS: [name: string, date: string, quote: string, truncated?: boolean][] = [
   ["Trusha Ponkiya","2 months ago","I visited joie saloon first time but it's really awesome experience. Satisfied with Jay bhai's great work. His dedication towards work is really great. Must visit Joie saloon. Thank you."],
   ["Janu Davda","5 months ago","Awesome experience. Ambience is good , reasonable cost for quality of work and professional service . Friendly staff and offered great advice. Definitely recommend this place."],

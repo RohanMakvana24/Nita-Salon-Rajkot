@@ -22,7 +22,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   return (
     <a
       href={href}
-      aria-label={href === '#top' ? "Nita's Salon — Back to top" : "Nita's Salon home"}
+      aria-label={href === '#top' ? "Nita’s Salon — Back to top" : "Nita’s Salon home"}
       className={`group inline-flex items-center shrink-0 select-none focus-ring ${className}`}
     >
       <span
@@ -34,7 +34,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       >
         <Image
           src="/assets/aistudio/image_c97f946c.png"
-          alt="Nita's Salon"
+          alt="Nita’s Salon"
           width={2172}
           height={724}
           priority={!isLarge}

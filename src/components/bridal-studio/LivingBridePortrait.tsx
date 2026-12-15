@@ -1177,7 +1177,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         ctx.fillStyle = '#5D654A';
         ctx.font = '500 15px sans-serif';
         ctx.fillText(
-          `NITA'S SALON · RAJKOT   |   ${meta.lightingLabel.toUpperCase()} LIGHTING`,
+          `NITA’S SALON · RAJKOT   |   ${meta.lightingLabel.toUpperCase()} LIGHTING`,
           44,
           cardH - 36
         );

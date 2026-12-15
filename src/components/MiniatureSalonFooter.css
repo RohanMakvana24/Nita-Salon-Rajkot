@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Miniature JOIE SALON World — Interactive Footer Scene
+   Miniature NITA’S SALON World — Interactive Footer Scene
    ========================================================================== */
 
 .msf-root {
@@ -275,7 +275,7 @@ html[data-theme="light"] .msf-root {
   50% { transform: rotate(1.6deg); }
 }
 
-/* Giant 3D Extruded JOIE SALON Architecture */
+/* Giant 3D Extruded NITA’S SALON Architecture */
 .msf-world {
   position: relative;
   width: 100%;

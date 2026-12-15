@@ -6,7 +6,7 @@ import { BUSINESS_INFO } from '../data/barbershopData';
 import './VisitAndBookSection.css';
 import { BookingPlanner } from './BookingPlanner';
 import { BlurRevealHeading } from './ui/blur-reveal-heading';
-import { JoieSalonMap } from './JoieSalonMap';
+import { NitaSalonMap } from './NitaSalonMap';
 
 const DIRECTIONS_URL = BUSINESS_INFO.googleMapsUrl;
 
@@ -39,7 +39,7 @@ export const VisitAndBookSection: React.FC = () => {
           <p className="salon-visit__lede">
             Jyoti Nagar Main Road · Behind Crystal Mall.
             <br />
-            Find your chair at Joie Salon, Rajkot.
+            Find your chair at Nita’s Salon, Rajkot.
           </p>
         </div>
 
@@ -77,7 +77,7 @@ export const VisitAndBookSection: React.FC = () => {
           </div>
 
           <figure className="salon-visit__map">
-            <JoieSalonMap />
+            <NitaSalonMap />
           </figure>
         </div>
 

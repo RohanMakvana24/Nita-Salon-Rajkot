@@ -179,7 +179,7 @@ function drawRunningChrome(
 
   if (isLeftPage) {
     ctx.textAlign = 'left';
-    ctx.fillText(`JOIE SALON · ${volume.roman}`, padX, topY);
+    ctx.fillText(`NITA’S SALON · ${volume.roman}`, padX, topY);
     if (page.kicker) {
       ctx.textAlign = 'right';
       ctx.fillText(page.kicker, w - padX, topY);
@@ -257,7 +257,7 @@ export async function renderLookbookPageToCanvas(
     ctx.textAlign = 'center';
     ctx.fillStyle = volume.coverFoil;
     ctx.font = `600 ${Math.round(width * 0.023)}px "Plus Jakarta Sans", sans-serif`;
-    ctx.fillText(`${page.kicker ?? 'JOIE SALON · RAJKOT'}  ·  ${volume.roman}`, centerX, height * 0.115);
+    ctx.fillText(`${page.kicker ?? 'NITA’S SALON · RAJKOT'}  ·  ${volume.roman}`, centerX, height * 0.115);
 
     // Subtle hairline under header
     ctx.strokeStyle = volume.coverFoil;
@@ -343,7 +343,7 @@ export async function renderLookbookPageToCanvas(
     ctx.globalAlpha = 1;
     ctx.fillStyle = volume.coverFoil;
     ctx.font = `400 ${Math.round(width * 0.085)}px "Great Vibes", "Cinzel", serif`;
-    ctx.fillText('Joie', centerX, medalY + width * 0.026);
+    ctx.fillText('Nita’s', centerX, medalY + width * 0.026);
 
     ctx.fillStyle = volume.coverInk;
     ctx.font = `600 ${Math.round(width * 0.027)}px "Cinzel", Georgia, serif`;
@@ -353,7 +353,7 @@ export async function renderLookbookPageToCanvas(
     ctx.globalAlpha = 0.8;
     ctx.font = `500 ${Math.round(width * 0.02)}px "Plus Jakarta Sans", sans-serif`;
     ctx.fillText(page.body ?? 'Jyoti Nagar Main Rd · Behind Crystal Mall, Rajkot', centerX, height * 0.635);
-    ctx.fillText(page.kicker ?? 'JOIE SALON · RAJKOT', centerX, height * 0.88);
+    ctx.fillText(page.kicker ?? 'NITA’S SALON · RAJKOT', centerX, height * 0.88);
     ctx.globalAlpha = 1;
     return;
   }
@@ -472,7 +472,7 @@ export async function renderLookbookPageToCanvas(
     ctx.textAlign = 'center';
     ctx.fillStyle = '#6E6256';
     ctx.font = `italic 400 ${Math.round(width * 0.021)}px "Plus Jakarta Sans", sans-serif`;
-    ctx.fillText(page.body ?? 'Joie Salon · Rajkot', centerX, height * 0.89, innerW);
+    ctx.fillText(page.body ?? 'Nita’s Salon · Rajkot', centerX, height * 0.89, innerW);
   }
 }
 

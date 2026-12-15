@@ -90,7 +90,7 @@ const SERVICE_FOCUS_OPTIONS: {
     icon: Scissors,
     summary: 'Precision cuts, bouncy blow-dries, keratin smoothing & rich glossy color.',
     ctaLabel: 'Book Hair Session on WhatsApp',
-    whatsappText: 'Hi Joie Salon, I would like to book a Haircut & Styling appointment.',
+    whatsappText: 'Hi Nita’s Salon, I would like to book a Haircut & Styling appointment.',
   },
   {
     id: 'skin',
@@ -98,7 +98,7 @@ const SERVICE_FOCUS_OPTIONS: {
     icon: Flower2,
     summary: 'Hydra glow facials, de-tan rituals & calming barrier-repair skincare.',
     ctaLabel: 'Book Skin Ritual on WhatsApp',
-    whatsappText: 'Hi Joie Salon, I would like to book a Skin & Glow Facial appointment.',
+    whatsappText: 'Hi Nita’s Salon, I would like to book a Skin & Glow Facial appointment.',
   },
   {
     id: 'bridal',
@@ -106,7 +106,7 @@ const SERVICE_FOCUS_OPTIONS: {
     icon: Crown,
     summary: 'Custom HD & airbrush bridal styling, trial sessions & draping care.',
     ctaLabel: 'Book Bridal Trial on WhatsApp',
-    whatsappText: 'Hi Joie Salon, I would like to enquire about a Bridal Studio consultation.',
+    whatsappText: 'Hi Nita’s Salon, I would like to enquire about a Bridal Studio consultation.',
   },
 ];
 
@@ -152,7 +152,7 @@ const AMBIENCE_PRESETS: {
   },
 ];
 
-const WORDMARK_TOKENS = ['J', 'O', 'I', 'E', ' ', 'S', 'A', 'L', 'O', 'N'];
+const WORDMARK_TOKENS = ['N', 'I', 'T', 'A', '’', 'S', ' ', 'S', 'A', 'L', 'O', 'N'];
 
 interface Mote {
   x: number;
@@ -496,7 +496,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
       data-ambience={ambience}
       onPointerMove={handleFooterPointerMove}
       onPointerLeave={handleFooterPointerLeave}
-      aria-label="Joie Salon Footer"
+      aria-label="Nita’s Salon Footer"
     >
       <canvas ref={canvasRef} className="js-footer__canvas" aria-hidden="true" />
       <motion.div
@@ -559,7 +559,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
                 href={BUSINESS_INFO.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Joie Salon on Instagram"
+                aria-label="Nita’s Salon on Instagram"
                 className="js-footer__social-link"
                 whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.06 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
@@ -590,7 +590,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
                 href={BUSINESS_INFO.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Open Joie Salon in Google Maps"
+                aria-label="Open Nita’s Salon in Google Maps"
                 className="js-footer__social-link"
                 whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.06 }}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
@@ -708,7 +708,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
         {/* Bottom Control Strip: Copyright, Live Canvas Ambience Switcher & Back-to-Top */}
         <div className="js-footer__bar">
           <p className="js-footer__meta">
-            <span>© {year} Joie Salon · Rajkot, Gujarat</span>
+            <span>© {year} Nita’s Salon · Rajkot, Gujarat</span>
             <span aria-hidden="true">·</span>
             <span>Open Mon–Sun</span>
           </p>
@@ -759,7 +759,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
           onPointerMove={handleWordmarkMove}
           onPointerLeave={() => setPointerNormX(null)}
         >
-          <div className="js-footer__wordmark" role="group" aria-label="Interactive Joie Salon wordmark">
+          <div className="js-footer__wordmark" role="group" aria-label="Interactive Nita’s Salon wordmark">
             {WORDMARK_TOKENS.map((char, idx) => {
               if (char === ' ') {
                 return <span key={`space-${idx}`} className="js-footer__word-gap" aria-hidden="true" />;

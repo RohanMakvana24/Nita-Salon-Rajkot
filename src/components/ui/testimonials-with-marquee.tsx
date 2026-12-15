@@ -26,7 +26,7 @@ export function TestimonialsMarquee({
   id = 'reviews',
   eyebrow = 'CLIENT LOVE · RAJKOT, GUJARAT',
   title = 'Loved by our clients across Rajkot',
-  subtitle = 'Real word-for-word Google reviews from guests who visit Joie Salon for bridal glam, hair styling, and skin care.',
+  subtitle = 'Real word-for-word Google reviews from guests who visit Nita’s Salon for bridal glam, hair styling, and skin care.',
   testimonials,
   ctaLabel = 'Read all reviews on Google',
   ctaHref,

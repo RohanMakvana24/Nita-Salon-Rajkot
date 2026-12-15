@@ -38,7 +38,7 @@ interface ProcessedLogo {
   canvas: HTMLCanvasElement;
   width: number;
   height: number;
-  /** Split x inside cropped sprite cleanly separating the circular NS crest from NITA'S SALON */
+  /** Split x inside cropped sprite cleanly separating the circular NS crest from NITA’S SALON */
   emblemSplitX: number;
   /** Center X of the circular NS crest inside cropped sprite */
   emblemCenterX: number;
@@ -93,7 +93,7 @@ const easeOutBack = (t: number) => {
 };
 
 /**
- * Extracts crisp transparent ink from the white-backed Nita's Salon logo PNG
+ * Extracts crisp transparent ink from the white-backed Nita’s Salon logo PNG
  * and tints the strokes in Deep Forest Pine / Charcoal (#222420 -> #394638).
  */
 function buildTransparentLogoSprite(img: HTMLImageElement): ProcessedLogo {
@@ -277,7 +277,7 @@ function drawEmbossedRipple(ctx: CanvasRenderingContext2D, ripple: Ripple, now: 
 }
 
 /**
- * Fallback crisp vector NS crest + NITA'S SALON lettering while PNG decodes.
+ * Fallback crisp vector NS crest + NITA’S SALON lettering while PNG decodes.
  */
 function drawVectorFallbackLogo(
   ctx: CanvasRenderingContext2D,
@@ -321,7 +321,7 @@ function drawVectorFallbackLogo(
     ctx.font = `600 ${Math.round(logoH * 0.52)}px "Outfit", sans-serif`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText("NITA'S SALON", textStartX, cy + 2);
+    ctx.fillText("NITA’S SALON", textStartX, cy + 2);
     ctx.restore();
   }
 }
@@ -650,7 +650,7 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
       const emblemAlpha = easeOutCubic(emblemP);
       const emblemScale = lerp(0.84, 1.0, easeOutBack(emblemP));
 
-      // 6. ACT 3 (1.35 - 2.55s): Horizontal Liquid Botanical Wave unveiling "NITA'S SALON" wordmark
+      // 6. ACT 3 (1.35 - 2.55s): Horizontal Liquid Botanical Wave unveiling "NITA’S SALON" wordmark
       const wordmarkRaw = clamp01((elapsed - 1.32) / 1.12);
       const wordmarkProg = easeOutQuint(wordmarkRaw);
 
@@ -702,7 +702,7 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
         }
       }
 
-      // 7. Render the actual Nita's Salon Logo Sprite (NS Emblem + Fluid-Unveiled Wordmark)
+      // 7. Render the actual Nita’s Salon Logo Sprite (NS Emblem + Fluid-Unveiled Wordmark)
       const breath = elapsed > 2.35 ? 1 + Math.sin((elapsed - 2.35) * 2.2) * 0.006 : 1;
 
       if (processedLogo) {
@@ -732,7 +732,7 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
           ctx.restore();
         }
 
-        // 7b. NITA'S SALON Wordmark with curved liquid wavefront clip
+        // 7b. NITA’S SALON Wordmark with curved liquid wavefront clip
         if (wordmarkProg > 0.005) {
           const wordmarkDestX = logoX + destSplitW;
           const wordmarkDestW = logoW - destSplitW;
@@ -966,7 +966,7 @@ export function LiquidInkPreloader({ onComplete }: LiquidInkPreloaderProps) {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading Nita's Salon"
+      aria-label="Loading Nita’s Salon"
       className={`fixed inset-0 z-[9999] bg-[#F7F5EE] transition-all duration-[560ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         exiting ? 'pointer-events-none opacity-0 scale-[1.02]' : 'opacity-100 scale-100'
       }`}

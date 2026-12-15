@@ -31,12 +31,12 @@ export const SALON_FAQS: SalonFaqItem[] = [
     id: 'hygiene-standards',
     question: 'What hygiene and sanitation standards do you follow for ladies services?',
     answer:
-      'Hygiene is our top priority at Joie Salon. We use fresh, single-use threading threads and waxing spatulas for every guest, medical-grade sanitization for manicure/pedicure tools and brushes, fresh sanitized towels, and a private, comfortable AC studio.',
+      'Hygiene is our top priority at Nita’s Salon. We use fresh, single-use threading threads and waxing spatulas for every guest, medical-grade sanitization for manicure/pedicure tools and brushes, fresh sanitized towels, and a private, comfortable AC studio.',
     category: 'hygiene',
   },
   {
     id: 'exact-location-parking',
-    question: 'Where is Joie Salon located, and is parking available?',
+    question: 'Where is Nita’s Salon located, and is parking available?',
     answer:
       'We are located at Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Ghanshyam Nagar, Rajkot (Gujarat 360005), open Mon–Sun 10:00 AM to 8:00 PM. Convenient two-wheeler and four-wheeler parking is available right outside the salon.',
     category: 'location',

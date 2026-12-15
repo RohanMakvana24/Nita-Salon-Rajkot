@@ -462,7 +462,7 @@ export function LookbookGallery3D({ theme }: LookbookGallery3DProps) {
     renderer.domElement.style.touchAction = 'pan-y pinch-zoom';
     renderer.domElement.setAttribute(
       'aria-label',
-      'Joie Salon 3D Lookbook shelf. Drag or click pages to flip, click side books to focus, or use Left and Right arrow keys.',
+      'Nita’s Salon 3D Lookbook shelf. Drag or click pages to flip, click side books to focus, or use Left and Right arrow keys.',
     );
     renderer.domElement.tabIndex = 0;
 
@@ -1125,7 +1125,7 @@ export function LookbookGallery3D({ theme }: LookbookGallery3DProps) {
       tabIndex={0}
       onKeyDown={handleKeyDown}
       role="region"
-      aria-label="Joie Salon 3D Lookbook Library"
+      aria-label="Nita’s Salon 3D Lookbook Library"
       className="relative w-full select-none outline-none focus-visible:ring-2 focus-visible:ring-[#B9A36A]/70"
     >
       {/* 3D Interactive Book Canvas Stage */}

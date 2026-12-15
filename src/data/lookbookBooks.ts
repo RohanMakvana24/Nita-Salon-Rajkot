@@ -5,7 +5,7 @@ export interface GalleryLookItem {
 }
 
 /**
- * Curated gallery items from Joie Salon (18 editorial hair, bridal, skincare & nail looks).
+ * Curated gallery items from Nita’s Salon (18 editorial hair, bridal, skincare & nail looks).
  */
 export const GALLERY_ITEMS: GalleryLookItem[] = [
   {
@@ -173,7 +173,7 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
     shortTitle: 'Hair & Colour',
     title: 'Hair & Dimensional Colour',
     subtitle: 'Feather layers, silk keratin gloss, hand-painted caramel tones & couture blowouts',
-    editionNote: 'Joie Salon · Archival Lookbook · Rajkot',
+    editionNote: 'Nita’s Salon · Archival Lookbook · Rajkot',
     coverCloth: '#232C3B',
     coverClothDeep: '#161D28',
     coverFoil: '#DFC28C',
@@ -184,12 +184,12 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
       {
         id: 'vol1-cover',
         layout: 'front-cover',
-        kicker: 'JOIE SALON · RAJKOT',
+        kicker: 'NITA’S SALON · RAJKOT',
         heading: 'HAIR &\nCOLOUR',
         body: 'Feather layers, silk keratin gloss & hand-painted salon finishes.',
         primaryItem: featherLayers,
         alt: `Volume I Front Cover: ${featherLayers.title}`,
-        text: 'Volume I. Hair & Dimensional Colour. Joie Salon, Rajkot.',
+        text: 'Volume I. Hair & Dimensional Colour. Nita’s Salon, Rajkot.',
       },
       {
         id: 'vol1-p1',
@@ -296,7 +296,7 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
         folio: '10',
         kicker: 'INDEX · VOLUME I',
         heading: 'Hair & Colour Gallery',
-        body: 'Curated transformations from Joie Salon, Jyoti Nagar Main Rd, Rajkot.',
+        body: 'Curated transformations from Nita’s Salon, Jyoti Nagar Main Rd, Rajkot.',
         indexItems: [featherLayers, silkKeratin, butterflyLayers, caramelBalayage],
         alt: 'Volume I Photo Gallery',
         text: 'Volume I Index: Feather Layers & Blowout, Silk Keratin Glass Hair, Butterfly Layers & Gloss, Caramel Honey Balayage.',
@@ -304,11 +304,11 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
       {
         id: 'vol1-back',
         layout: 'back-cover',
-        kicker: 'JOIE SALON · EDITION 01',
+        kicker: 'NITA’S SALON · EDITION 01',
         heading: 'HAIR & DIMENSIONAL COLOUR',
         body: 'Jyoti Nagar Main Rd · Behind Crystal Mall, Rajkot',
         alt: 'Volume I Back Cover',
-        text: 'Joie Salon, Rajkot. Hair & Dimensional Colour.',
+        text: 'Nita’s Salon, Rajkot. Hair & Dimensional Colour.',
       },
     ],
   },
@@ -318,7 +318,7 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
     shortTitle: 'Bridal Studio',
     title: 'Bridal Studio & Draping',
     subtitle: 'Airbrush bridal artistry, pastel couture, mogra gajra buns & ceremonial glow',
-    editionNote: 'Joie Salon · Bridal Monograph · Rajkot',
+    editionNote: 'Nita’s Salon · Bridal Monograph · Rajkot',
     coverCloth: '#4A1B25',
     coverClothDeep: '#2D0F16',
     coverFoil: '#E7C88B',
@@ -329,12 +329,12 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
       {
         id: 'vol2-cover',
         layout: 'front-cover',
-        kicker: 'JOIE SALON · RAJKOT',
+        kicker: 'NITA’S SALON · RAJKOT',
         heading: 'BRIDAL\nSTUDIO',
         body: 'HD airbrush artistry, jasmine chignons & ceremonial draping.',
         primaryItem: royalMaroon,
         alt: `Volume II Front Cover: ${royalMaroon.title}`,
-        text: 'Volume II. Bridal Studio & Draping. Joie Salon, Rajkot.',
+        text: 'Volume II. Bridal Studio & Draping. Nita’s Salon, Rajkot.',
       },
       {
         id: 'vol2-p1',
@@ -463,7 +463,7 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
         folio: '12',
         kicker: 'INDEX · VOLUME II',
         heading: 'Bridal Gallery',
-        body: 'Dedicated private bridal lounge at Joie Salon, Rajkot.',
+        body: 'Dedicated private bridal lounge at Nita’s Salon, Rajkot.',
         indexItems: [royalMaroon, pastelBlushBridal, emeraldReception, mograGajra],
         alt: 'Volume II Photo Gallery',
         text: 'Volume II Index: Royal Maroon Bridal, Pastel Blush Lehenga Bridal, Emerald Velvet Reception, Mogra Gajra Bridal Bun.',
@@ -471,11 +471,11 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
       {
         id: 'vol2-back',
         layout: 'back-cover',
-        kicker: 'JOIE SALON · EDITION 02',
+        kicker: 'NITA’S SALON · EDITION 02',
         heading: 'BRIDAL STUDIO & DRAPING',
         body: 'Jyoti Nagar Main Rd · Behind Crystal Mall, Rajkot',
         alt: 'Volume II Back Cover',
-        text: 'Joie Salon, Rajkot. Bridal Studio & Draping.',
+        text: 'Nita’s Salon, Rajkot. Bridal Studio & Draping.',
       },
     ],
   },
@@ -485,7 +485,7 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
     shortTitle: 'Skin & Couture',
     title: 'Skin, Brows & Nail Couture',
     subtitle: 'Glass-skin hydra facials, 24K gold rituals, brow framing & pearl-foil nail artistry',
-    editionNote: 'Joie Salon · Atelier Monograph · Rajkot',
+    editionNote: 'Nita’s Salon · Atelier Monograph · Rajkot',
     coverCloth: '#5A3E40',
     coverClothDeep: '#3A2527',
     coverFoil: '#ECD3C1',
@@ -496,12 +496,12 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
       {
         id: 'vol3-cover',
         layout: 'front-cover',
-        kicker: 'JOIE SALON · RAJKOT',
+        kicker: 'NITA’S SALON · RAJKOT',
         heading: 'SKIN &\nCOUTURE',
         body: 'Hydra-glow glass skin, 24K facials & fine nail artistry.',
         primaryItem: engagementSculpt,
         alt: `Volume III Front Cover: ${engagementSculpt.title}`,
-        text: 'Volume III. Skin, Brows & Nail Couture. Joie Salon, Rajkot.',
+        text: 'Volume III. Skin, Brows & Nail Couture. Nita’s Salon, Rajkot.',
       },
       {
         id: 'vol3-p1',
@@ -608,7 +608,7 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
         folio: '10',
         kicker: 'INDEX · VOLUME III',
         heading: 'Skin & Nail Gallery',
-        body: 'Book a tailored consultation at Joie Salon, Rajkot.',
+        body: 'Book a tailored consultation at Nita’s Salon, Rajkot.',
         indexItems: [hydraGlow, goldRadianceFacial, roseNails, frenchPearlNails],
         alt: 'Volume III Photo Gallery',
         text: 'Volume III Index: Hydra-Glow Facial & Brows, 24K Gold Radiance Ritual, Rose & Gold Nail Couture, Pearl Glaze & Gold Foil Nails.',
@@ -616,11 +616,11 @@ export const LOOKBOOK_VOLUMES: LookbookVolume[] = [
       {
         id: 'vol3-back',
         layout: 'back-cover',
-        kicker: 'JOIE SALON · EDITION 03',
+        kicker: 'NITA’S SALON · EDITION 03',
         heading: 'SKIN, BROWS & NAIL COUTURE',
         body: 'Jyoti Nagar Main Rd · Behind Crystal Mall, Rajkot',
         alt: 'Volume III Back Cover',
-        text: 'Joie Salon, Rajkot. Skin, Brows & Nail Couture.',
+        text: 'Nita’s Salon, Rajkot. Skin, Brows & Nail Couture.',
       },
     ],
   },

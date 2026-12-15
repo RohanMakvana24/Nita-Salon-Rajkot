@@ -51,7 +51,7 @@ export const WhyChooseUsSection: React.FC = () => {
                 isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
               }`}
             >
-              THE JOIE SALON STANDARD
+              THE NITA’S SALON STANDARD
             </p>
             <span className={`h-[1px] w-6 ${isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'}`} />
           </div>
