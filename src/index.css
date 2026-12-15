@@ -1363,3 +1363,119 @@ html[data-theme='light'] .products-mobile-showcase {
 .canopy-group:hover .canopy-pause-on-hover {
   animation-play-state: paused;
 }
+
+/* Bridal Atelier 3-Column Try-On Studio Micro-Animations */
+.bridal-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.bridal-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes bridal-card-enter-kf {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bridal-card-enter {
+  opacity: 0;
+  animation: bridal-card-enter-kf 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bridal-wearing-pop-kf {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bridal-wearing-pop {
+  animation: bridal-wearing-pop-kf 340ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes bridal-strip-pop-kf {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bridal-strip-pop {
+  animation: bridal-strip-pop-kf 420ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes bridal-row-swapin-kf {
+  0% {
+    transform: scale(0.6) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.bridal-row-swapin {
+  animation: bridal-row-swapin-kf 550ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes bridal-ar-scanline-kf {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+
+.bridal-ar-scanline {
+  animation: bridal-ar-scanline-kf 960ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+@keyframes bridal-cta-sweep-kf {
+  from {
+    transform: translateX(-40%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(340%) skewX(-18deg);
+  }
+}
+
+.bridal-cta-sweep {
+  animation: bridal-cta-sweep-kf 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bridal-toast-in-kf {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.bridal-toast-in {
+  animation: bridal-toast-in-kf 320ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+

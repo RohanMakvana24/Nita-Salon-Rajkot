@@ -27,6 +27,7 @@ import { SocialMediaSection } from './components/SocialMediaSection';
 import { VisitAndBookSection } from './components/VisitAndBookSection';
 import { Footer } from './components/Footer';
 import { FloatingWhatsAppWidget } from './components/FloatingWhatsAppWidget';
+import { SalonLoadingScreen } from './components/SalonLoadingScreen';
 const DesignSystemPreviewModal = lazy(() => import('./components/DesignSystemPreviewModal').then(module => ({ default: module.DesignSystemPreviewModal })));
 
 const SiteSections = memo(function SiteSections() {
@@ -49,6 +50,8 @@ const SiteSections = memo(function SiteSections() {
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>('light');
+  const [showLoader, setShowLoader] = useState(true);
+  const [heroRevealed, setHeroRevealed] = useState(false);
   const [cropConfig, setCropConfig] = useState<HeroCropConfig>(DEFAULT_HERO_CROP);
   const [customCutoutUrl, setCustomCutoutUrl] = useState<string | null>(null);
   const [inspectorOpen, setInspectorOpen] = useState(false);
@@ -97,6 +100,13 @@ export default function App() {
         Skip to main content
       </a>
 
+      {showLoader && (
+        <SalonLoadingScreen
+          onRevealStart={() => setHeroRevealed(true)}
+          onComplete={() => setShowLoader(false)}
+        />
+      )}
+
       <Header
         theme={theme}
         onToggleTheme={handleToggleTheme}
@@ -104,7 +114,7 @@ export default function App() {
       />
 
       <main id="main-content" className="flex-1">
-        <HeroSection revealed />
+        <HeroSection revealed={heroRevealed} />
 
         <SiteSections />
       </main>
