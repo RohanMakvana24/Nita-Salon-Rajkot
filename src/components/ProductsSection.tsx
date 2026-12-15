@@ -20,12 +20,6 @@ import {
   ProductsStageEngine,
 } from './products-3d/ProductsStageEngine';
 
-interface NameTransitionState {
-  prevName: string;
-  nextName: string;
-  key: number;
-}
-
 const lineupLeft = Math.min(...STUDIO_PRODUCTS.map(({ box }) => box[0]));
 const lineupRight = Math.max(...STUDIO_PRODUCTS.map(({ box }) => box[1]));
 
@@ -38,6 +32,7 @@ export const ProductsSection: React.FC = () => {
   const hotspotRef = useRef<HTMLDivElement | null>(null);
   const bagDotRef = useRef<HTMLButtonElement | null>(null);
   const priceTextRef = useRef<HTMLSpanElement | null>(null);
+  const nameTextRef = useRef<HTMLSpanElement | null>(null);
   const barBtnBgRef = useRef<HTMLSpanElement | null>(null);
   const barPriceMaskRef = useRef<HTMLSpanElement | null>(null);
   const barBtnLabelMaskRef = useRef<HTMLSpanElement | null>(null);
@@ -45,55 +40,16 @@ export const ProductsSection: React.FC = () => {
 
   const engineRef = useRef<ProductsStageEngine | null>(null);
   const currentIndexRef = useRef<number>(DEFAULT_PRODUCT_INDEX);
-  const priceSwapTimerRef = useRef<number | null>(null);
   const addedResetTimerRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
 
-  const [ready, setReady] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const [layout, setLayout] = useState<FrameLayout>(() => computeFrameLayout(1440, 820));
   const [cursorStyle, setCursorStyle] = useState<'default' | 'pointer' | 'grab' | 'grabbing'>('default');
   const [currentIndex, setCurrentIndex] = useState<number>(DEFAULT_PRODUCT_INDEX);
-  const [displayedPrice, setDisplayedPrice] = useState<string>(
-    STUDIO_PRODUCTS[DEFAULT_PRODUCT_INDEX].product.priceInr
-  );
-  const [nameAnim, setNameAnim] = useState<NameTransitionState>({
-    prevName: '',
-    nextName: STUDIO_PRODUCTS[DEFAULT_PRODUCT_INDEX].product.name,
-    key: 0,
-  });
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [bagItems, setBagItems] = useState<string[]>([]);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
-
-  const runPriceSwap = useCallback((nextPrice: string) => {
-    if (priceSwapTimerRef.current !== null) {
-      window.clearTimeout(priceSwapTimerRef.current);
-      priceSwapTimerRef.current = null;
-    }
-
-    const el = priceTextRef.current;
-    if (reducedMotionRef.current || !el) {
-      setDisplayedPrice(nextPrice);
-      return;
-    }
-
-    el.getAnimations().forEach((a) => a.cancel());
-    el.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 90,
-      easing: 'ease-out',
-      fill: 'forwards',
-    });
-
-    priceSwapTimerRef.current = window.setTimeout(() => {
-      setDisplayedPrice(nextPrice);
-      el.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 140,
-        delay: 60,
-        easing: 'ease-out',
-        fill: 'forwards',
-      });
-    }, 95);
-  }, []);
 
   const showBottomBar = useCallback((initialDelay = 0) => {
     const spans = [barPriceMaskRef.current, barBtnLabelMaskRef.current, barNameMaskRef.current];
@@ -129,12 +85,12 @@ export const ProductsSection: React.FC = () => {
     });
   }, []);
 
-  // Keep bottom bar revealed when ready or if viewport toggles between desktop and mobile
+  // Reveal the bottom bar with the products, and keep it revealed if viewport toggles between desktop and mobile
   useEffect(() => {
-    if (ready) {
-      showBottomBar(0);
+    if (revealed) {
+      showBottomBar(320);
     }
-  }, [ready, layout.isCompact, showBottomBar]);
+  }, [revealed, layout.isCompact, showBottomBar]);
 
   const flyProductToBag = useCallback((productIndex: number) => {
     const spec = STUDIO_PRODUCTS[productIndex];
@@ -276,27 +232,17 @@ export const ProductsSection: React.FC = () => {
 
     const engine = new ProductsStageEngine(container, glCanvas, ghostCanvas, {
       onReady: () => {
-        setReady(true);
-        showBottomBar(320);
+        // Products stay hidden until the section scrolls into view
+      },
+      onReveal: () => {
+        setRevealed(true);
       },
       onLayoutChange: (nextLayout) => {
         setLayout(nextLayout);
       },
       onCurrentProductChange: (nextIndex) => {
-        const prevIdx = currentIndexRef.current;
         currentIndexRef.current = nextIndex;
         setCurrentIndex(nextIndex);
-
-        const prevProd = STUDIO_PRODUCTS[prevIdx]?.product;
-        const nextProd = STUDIO_PRODUCTS[nextIndex]?.product;
-        if (nextProd) {
-          setNameAnim((prev) => ({
-            prevName: prevProd?.name ?? prev.nextName,
-            nextName: nextProd.name,
-            key: prev.key + 1,
-          }));
-          runPriceSwap(nextProd.priceInr);
-        }
       },
       onModeChange: () => {
         // Direct product lineup stays active continuously
@@ -305,10 +251,10 @@ export const ProductsSection: React.FC = () => {
         const el = hotspotRef.current;
         if (!el) return;
         if (hs.visible) {
-          el.style.transform = `translate3d(${hs.x.toFixed(1)}px, ${hs.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(1)`;
+          el.style.transform = `translate3d(${hs.x.toFixed(1)}px, ${hs.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
           el.style.opacity = '1';
         } else {
-          el.style.transform = `translate3d(${hs.x.toFixed(1)}px, ${hs.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(0)`;
+          el.style.transform = `translate3d(${hs.x.toFixed(1)}px, ${hs.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
           el.style.opacity = '0';
         }
       },
@@ -327,48 +273,32 @@ export const ProductsSection: React.FC = () => {
     engineRef.current = engine;
 
     return () => {
-      if (priceSwapTimerRef.current !== null) window.clearTimeout(priceSwapTimerRef.current);
       if (addedResetTimerRef.current !== null) window.clearTimeout(addedResetTimerRef.current);
       engine.dispose();
       engineRef.current = null;
     };
-  }, [flyProductToBag, runPriceSwap, showBottomBar, triggerAddedState]);
+  }, [flyProductToBag, triggerAddedState]);
 
-  // Animate per-character name crossfade (30 chars/sec, 100ms old fade out, 133ms delayed new fade in)
-  const prevCharsRef = useRef<HTMLSpanElement | null>(null);
-  const nextCharsRef = useRef<HTMLSpanElement | null>(null);
+  // Soft fade-and-rise of the name and price whenever the selected product changes
+  const lastAnimatedIndexRef = useRef(currentIndex);
   useEffect(() => {
-    if (nameAnim.key === 0 || reducedMotionRef.current) return;
-    const prevWrap = prevCharsRef.current;
-    const nextWrap = nextCharsRef.current;
+    if (lastAnimatedIndexRef.current === currentIndex) return;
+    lastAnimatedIndexRef.current = currentIndex;
+    if (reducedMotionRef.current) return;
+    [nameTextRef.current, priceTextRef.current].forEach((el) => {
+      if (!el) return;
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateY(0.35em)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 420, easing: 'cubic-bezier(0.16, 0.84, 0.24, 1)' }
+      );
+    });
+  }, [currentIndex]);
 
-    if (prevWrap) {
-      Array.from(prevWrap.children).forEach((node, i) => {
-        const el = node as HTMLElement;
-        el.getAnimations().forEach((a) => a.cancel());
-        el.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 100,
-          delay: (i / 30) * 1000,
-          easing: 'linear',
-          fill: 'forwards',
-        });
-      });
-    }
-
-    if (nextWrap) {
-      Array.from(nextWrap.children).forEach((node, i) => {
-        const el = node as HTMLElement;
-        el.getAnimations().forEach((a) => a.cancel());
-        el.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 100,
-          delay: (i / 30) * 1000 + 133,
-          easing: 'linear',
-          fill: 'forwards',
-        });
-      });
-    }
-  }, [nameAnim]);
-
+  const currentSpec = STUDIO_PRODUCTS[currentIndex];
   const u = layout.u;
   const fu = layout.fu;
   const isCompact = layout.isCompact;
@@ -376,11 +306,10 @@ export const ProductsSection: React.FC = () => {
   const hotspotSize = Math.max(30, Math.round(42 * fu));
   const bagCount = bagItems.length;
   const progressRatio = STUDIO_PRODUCTS.length > 1 ? currentIndex / (STUDIO_PRODUCTS.length - 1) : 0;
-  const desktopSegW = Math.max(84, Math.round(117 * u));
-  const visibleFrameW = layout.vw / Math.max(0.0001, layout.s);
-  const desktopTrackW =
-    Math.max(240, Math.min(lineupRight - lineupLeft, visibleFrameW - 360)) * layout.s;
-  const desktopSegX = Math.round(progressRatio * Math.max(0, desktopTrackW - desktopSegW));
+  const desktopTrackW = (lineupRight - lineupLeft) * layout.s;
+  // The desktop marker sits directly under the selected product
+  const desktopSegW = (currentSpec.box[1] - currentSpec.box[0]) * layout.s;
+  const desktopSegX = (currentSpec.box[0] - lineupLeft) * layout.s;
 
   const bgColor = isLight ? '#F7F5EE' : '#181F18';
 
@@ -413,7 +342,7 @@ export const ProductsSection: React.FC = () => {
           ref={glCanvasRef}
           aria-label="Nita’s Salon hair and skin care collection"
           className={`absolute inset-0 h-full w-full touch-pan-y transition-opacity duration-[900ms] ease-out ${
-            ready ? 'opacity-100' : 'opacity-0'
+            revealed ? 'opacity-100' : 'opacity-0'
           }`}
           style={{ cursor: cursorStyle }}
         />
@@ -494,11 +423,11 @@ export const ProductsSection: React.FC = () => {
         <div
           ref={hotspotRef}
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-[3] flex items-center justify-center rounded-full bg-[#141210] opacity-0 transition-[transform,opacity] duration-[380ms] [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)]"
+          className="pointer-events-none absolute left-0 top-0 z-[3] flex items-center justify-center rounded-full bg-[#141210] opacity-0 transition-opacity duration-[380ms] ease-out"
           style={{
             width: `${hotspotSize}px`,
             height: `${hotspotSize}px`,
-            transform: 'translate3d(-999px, -999px, 0) translate(-50%, -50%) scale(0)',
+            transform: 'translate3d(-999px, -999px, 0) translate(-50%, -50%)',
           }}
         >
           <span className="absolute h-[1.5px] w-[34%] bg-[#FFFFFF]" />
@@ -525,9 +454,9 @@ export const ProductsSection: React.FC = () => {
           {isCompact ? (
             /* Mobile / Portrait 2-Row Grid Bottom Bar */
             <div className="pointer-events-auto flex flex-col gap-[14px]">
-              <div className="flex items-baseline justify-between gap-4">
+              <div className="flex min-h-[52px] items-end justify-between gap-4">
                 {/* Animated Product Name (Left on mobile) */}
-                <div className="overflow-hidden pb-[0.08em]">
+                <div className="min-w-0 overflow-hidden pb-[0.08em]">
                   <span
                     ref={barNameMaskRef}
                     className={`relative block text-[20px] leading-[1.3] [font-family:'Lora',Georgia,serif] ${
@@ -535,27 +464,8 @@ export const ProductsSection: React.FC = () => {
                     }`}
                     style={{ transform: 'translateY(115%)' }}
                   >
-                    <span className="invisible whitespace-nowrap">{nameAnim.nextName}</span>
-                    {nameAnim.prevName ? (
-                      <span
-                        ref={prevCharsRef}
-                        key={`m-prev-${nameAnim.key}`}
-                        aria-hidden="true"
-                        className="absolute inset-y-0 left-0 whitespace-nowrap"
-                      >
-                        {Array.from(nameAnim.prevName).map((ch, idx) => (
-                          <span key={idx}>{ch}</span>
-                        ))}
-                      </span>
-                    ) : null}
-                    <span
-                      ref={nextCharsRef}
-                      key={`m-next-${nameAnim.key}`}
-                      className="absolute inset-y-0 left-0 whitespace-nowrap"
-                    >
-                      {Array.from(nameAnim.nextName).map((ch, idx) => (
-                        <span key={idx}>{ch}</span>
-                      ))}
+                    <span ref={nameTextRef} className="inline-block">
+                      {currentSpec.product.name}
                     </span>
                   </span>
                 </div>
@@ -569,7 +479,7 @@ export const ProductsSection: React.FC = () => {
                     }`}
                     style={{ transform: 'translateY(115%)' }}
                   >
-                    <span ref={priceTextRef}>{displayedPrice}</span>
+                    <span ref={priceTextRef} className="inline-block">{currentSpec.product.priceInr}</span>
                   </span>
                 </div>
               </div>
@@ -657,7 +567,7 @@ export const ProductsSection: React.FC = () => {
                       transform: 'translateY(115%)',
                     }}
                   >
-                    <span ref={priceTextRef}>{displayedPrice}</span>
+                    <span ref={priceTextRef} className="inline-block">{currentSpec.product.priceInr}</span>
                   </span>
                 </div>
 
@@ -722,27 +632,8 @@ export const ProductsSection: React.FC = () => {
                       transform: 'translateY(115%)',
                     }}
                   >
-                    <span className="invisible whitespace-nowrap">{nameAnim.nextName}</span>
-                    {nameAnim.prevName ? (
-                      <span
-                        ref={prevCharsRef}
-                        key={`d-prev-${nameAnim.key}`}
-                        aria-hidden="true"
-                        className="absolute inset-y-0 right-0 whitespace-nowrap"
-                      >
-                        {Array.from(nameAnim.prevName).map((ch, idx) => (
-                          <span key={idx}>{ch}</span>
-                        ))}
-                      </span>
-                    ) : null}
-                    <span
-                      ref={nextCharsRef}
-                      key={`d-next-${nameAnim.key}`}
-                      className="absolute inset-y-0 right-0 whitespace-nowrap"
-                    >
-                      {Array.from(nameAnim.nextName).map((ch, idx) => (
-                        <span key={idx}>{ch}</span>
-                      ))}
+                    <span ref={nameTextRef} className="inline-block">
+                      {currentSpec.product.name}
                     </span>
                   </span>
                 </div>
@@ -757,7 +648,7 @@ export const ProductsSection: React.FC = () => {
               >
                 <div aria-hidden="true" className="relative h-full w-full">
                   <span
-                    className={`absolute -top-[0.5px] left-0 h-[2px] transition-transform duration-[600ms] [transition-timing-function:cubic-bezier(0.22,0.8,0.2,1)] ${
+                    className={`absolute -top-[0.5px] left-0 h-[2px] transition-[transform,width] duration-[600ms] [transition-timing-function:cubic-bezier(0.22,0.8,0.2,1)] ${
                       isLight ? 'bg-[#222420]' : 'bg-[#B9A36A]'
                     }`}
                     style={{

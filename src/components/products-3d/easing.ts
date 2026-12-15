@@ -119,11 +119,12 @@ export function computeFrameLayout(vw: number, vh: number): FrameLayout {
   const isCompact = safeW < 820 || (isPortrait && safeW < 1100);
 
   if (isCompact) {
-    const s = safeW / 1230;
+    // One product fills the center with its neighbours peeking in from the sides
+    const s = Math.min(safeW / 560, safeH / 950);
     const frameW = FRAME_W * s;
     const frameH = FRAME_H * s;
     const frameX = (safeW - frameW) / 2;
-    const frameY = safeH * 0.5 - 560 * s;
+    const frameY = safeH * 0.49 - 508 * s;
     return {
       vw: safeW,
       vh: safeH,

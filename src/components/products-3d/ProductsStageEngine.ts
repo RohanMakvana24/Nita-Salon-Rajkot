@@ -44,6 +44,8 @@ export interface SnapshotCapture {
 
 export interface EngineCallbacks {
   onReady: () => void;
+  /** Fired once, when the section has scrolled into view and the products start fading in */
+  onReveal: () => void;
   onLayoutChange: (layout: FrameLayout) => void;
   onCurrentProductChange: (index: number) => void;
   onModeChange: (mode: SceneMode) => void;
@@ -61,6 +63,7 @@ interface ProductEntity {
   hitTarget: THREE.Mesh;
   contactShadow: THREE.Mesh;
   contactShadowMat: THREE.MeshBasicMaterial;
+  fadeMaterials: THREE.Material[];
   restLocalPos: THREE.Vector3; // relative to cluster pivot
   worldRestPos: THREE.Vector3;
   radius: number;
@@ -81,9 +84,20 @@ const BASE_CAM_POS = new THREE.Vector3(0, 3.1, 42);
 const BASE_CAM_TARGET = new THREE.Vector3(0, 2.15, 0);
 const BASE_FOV = 13;
 const MAX_COL_PX = 0.37 * FRAME_W - 30; // ~502.8px
-const LINEUP_LEFT_PX = Math.min(...STUDIO_PRODUCTS.map((spec) => spec.box[0]));
-const LINEUP_RIGHT_PX = Math.max(...STUDIO_PRODUCTS.map((spec) => spec.box[1]));
-const LINEUP_WIDTH_PX = LINEUP_RIGHT_PX - LINEUP_LEFT_PX;
+const FLOOR_SHADOW_OPACITY = 0.24;
+
+// Scroll-in reveal: products fade in and settle onto the floor, center first
+const REVEAL_VISIBLE_RATIO = 0.35;
+const REVEAL_DELAY = 0.15;
+const REVEAL_STAGGER = 0.19;
+const REVEAL_DURATION = 1.1;
+const REVEAL_DROP = 0.55;
+
+/** Lineup scroll (frame px) that puts a product in the middle of the view. */
+function scrollForProduct(index: number): number {
+  const [left, right] = STUDIO_PRODUCTS[index].box;
+  return (left + right) * 0.5 - FRAME_W * 0.5;
+}
 
 // Pre-allocated math helpers (zero GC in render loop)
 const _v3a = new THREE.Vector3();
@@ -166,6 +180,19 @@ export class ProductsStageEngine {
   // Horizontal lineup scroll (scene 1)
   private scrollT = 0;
   private scrollC = 0;
+  private dragStartIndex = DEFAULT_PRODUCT_INDEX;
+
+  // Scroll-in reveal
+  private assetsReady = false;
+  private revealRequested = false;
+  private revealElapsed = -1; // seconds of rendered time, so a slow frame cannot skip the fade
+  private revealDone = false;
+
+  // Frames are only rendered while something on stage is moving
+  private needsRender = true;
+  private hotspotIndex = -1;
+  private hotspotX = 0;
+  private hotspotY = 0;
 
   // Drag / pointer state
   private isDragging = false;
@@ -226,8 +253,9 @@ export class ProductsStageEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.92;
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = this.isSoftwareGl ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
 
     this.scene = new THREE.Scene();
@@ -257,16 +285,16 @@ export class ProductsStageEngine {
     const key = new THREE.DirectionalLight(0xffeed2, 2.25);
     key.position.set(-15, 12, 5);
     key.castShadow = true;
-    key.shadow.mapSize.width = this.isSoftwareGl ? 1024 : 2048;
-    key.shadow.mapSize.height = this.isSoftwareGl ? 1024 : 2048;
+    key.shadow.mapSize.width = 1024;
+    key.shadow.mapSize.height = 1024;
     key.shadow.camera.left = -16;
     key.shadow.camera.right = 16;
     key.shadow.camera.top = 12;
     key.shadow.camera.bottom = -8;
     key.shadow.camera.near = 1;
     key.shadow.camera.far = 60;
-    key.shadow.radius = this.isSoftwareGl ? 6 : 18;
-    key.shadow.blurSamples = this.isSoftwareGl ? 10 : 24;
+    key.shadow.radius = this.isSoftwareGl ? 6 : 9;
+    key.shadow.blurSamples = this.isSoftwareGl ? 10 : 16;
     key.shadow.bias = -0.0004;
     this.scene.add(key);
 
@@ -289,10 +317,11 @@ export class ProductsStageEngine {
     // Shadow-only floor plane (CSS stage provides the clean white studio backdrop & floor)
     const floorGeom = new THREE.PlaneGeometry(200, 120);
     floorGeom.rotateX(-Math.PI / 2);
-    const floorMat = new THREE.ShadowMaterial({ color: 0x1e1d1a, opacity: 0.24 });
+    const floorMat = new THREE.ShadowMaterial({ color: 0x1e1d1a, opacity: 0 });
     this.floorMesh = new THREE.Mesh(floorGeom, floorMat);
     this.floorMesh.position.y = 0;
     this.floorMesh.receiveShadow = true;
+    this.floorMesh.renderOrder = -2;
     this.world.add(this.floorMesh);
     this.disposableGeometries.push(floorGeom);
     this.disposableMaterials.push(floorMat);
@@ -376,7 +405,7 @@ export class ProductsStageEngine {
     const contactShadowTex = createContactShadowTexture();
     this.disposableTextures.push(plasterBump, contactShadowTex);
 
-    // 1. Calibrate all 6 products
+    // 1. Calibrate every product
     const calibrated = STUDIO_PRODUCTS.map((spec) => {
       const [left, right, top, bottom] = spec.box;
       const hit = this.framePxToFloor((left + right) * 0.5, bottom);
@@ -438,6 +467,19 @@ export class ProductsStageEngine {
       this.disposableGeometries.push(hitGeom);
       this.disposableMaterials.push(hitMat);
 
+      // Transparent from the start so the fade-in never triggers a shader recompile
+      const fadeMaterials: THREE.Material[] = [];
+      [vessel, labelMesh].forEach((root) =>
+        root.traverse((object) => {
+          if (!(object instanceof THREE.Mesh)) return;
+          const material = object.material as THREE.Material;
+          material.transparent = true;
+          material.opacity = 0;
+          object.renderOrder = root === labelMesh ? 2 : 1;
+          fadeMaterials.push(material);
+        })
+      );
+
       const pivot = new THREE.Group();
       pivot.add(visualGroup);
       const restLocalPos = new THREE.Vector3(
@@ -454,11 +496,12 @@ export class ProductsStageEngine {
       const shadowMat = new THREE.MeshBasicMaterial({
         map: contactShadowTex,
         transparent: true,
-        opacity: 0.38,
+        opacity: 0,
         depthWrite: false,
       });
       const shadowMesh = new THREE.Mesh(shadowGeom, shadowMat);
       shadowMesh.position.set(cx, 0.004, cz);
+      shadowMesh.renderOrder = -1;
       this.contactShadowGroup.add(shadowMesh);
       this.disposableGeometries.push(shadowGeom);
       this.disposableMaterials.push(shadowMat);
@@ -471,6 +514,7 @@ export class ProductsStageEngine {
         hitTarget,
         contactShadow: shadowMesh,
         contactShadowMat: shadowMat,
+        fadeMaterials,
         restLocalPos,
         worldRestPos: new THREE.Vector3(cx, 0, cz),
         radius,
@@ -480,7 +524,7 @@ export class ProductsStageEngine {
       });
     });
 
-    // 3. Big matte plaster sphere behind left products
+    // 3. Big matte plaster sphere behind the center product
     const bigSolved = this.solveSpherePlacement(
       BIG_SPHERE_SPEC.cx,
       BIG_SPHERE_SPEC.cy,
@@ -500,7 +544,7 @@ export class ProductsStageEngine {
       envMapIntensity: 0.25,
     });
     this.bigSphereMesh = new THREE.Mesh(bigSphereGeom, bigSphereMat);
-    // Sit neatly behind left products without intersecting them
+    // Sit neatly behind the products without intersecting them
     bigSolved.pos.z = Math.min(bigSolved.pos.z, this.lineupZ - bigSolved.radius - 0.65);
     this.bigSphereRestPos.copy(bigSolved.pos);
     this.bigSphereMesh.position.copy(this.bigSphereRestPos);
@@ -553,11 +597,13 @@ export class ProductsStageEngine {
       this.disposableMaterials.push(mat);
     });
 
-    if (!this.isSoftwareGl) {
-      this.renderer.compile(this.scene, this.camera);
-    }
+    // Draw once while still hidden so shaders and textures are ready before the fade-in
+    this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.render(this.scene, this.camera);
 
+    this.assetsReady = true;
     this.callbacks.onReady();
+    this.tryStartReveal();
     this.lastTime = performance.now();
     this.scheduleNextFrame();
   }
@@ -570,11 +616,61 @@ export class ProductsStageEngine {
     return (0.46 * FRAME_W + this.layout.sideBandFramePx) / this.lineupPpu;
   }
 
-  /** Max horizontal lineup scroll in frame px so every product can be reached. */
-  private getMaxScrollPx(): number {
-    const visibleFramePx = this.layout.vw / Math.max(0.0001, this.layout.s);
-    const pad = this.layout.isCompact ? 60 : 180;
-    return Math.max(0, LINEUP_WIDTH_PX - (visibleFramePx - pad * 2));
+  /** Starts the one-time product fade-in once assets are built and the section is on screen. */
+  private tryStartReveal(): void {
+    if (!this.assetsReady || !this.revealRequested || this.revealElapsed >= 0) return;
+    this.revealElapsed = 0;
+    this.needsRender = true;
+    this.callbacks.onReveal();
+  }
+
+  /** Eased 0..1 fade-in progress of one product. */
+  private getReveal(index: number): number {
+    if (this.revealDone) return 1;
+    if (this.revealElapsed < 0) return 0;
+    if (this.reducedMotion) return 1;
+    const delay = REVEAL_DELAY + Math.abs(index - DEFAULT_PRODUCT_INDEX) * REVEAL_STAGGER;
+    const t = THREE.MathUtils.clamp((this.revealElapsed - delay) / REVEAL_DURATION, 0, 1);
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  /** The whole lineup fits on wide layouts; compact layouts swipe from product to product. */
+  private canScroll(): boolean {
+    return this.layout.isCompact;
+  }
+
+  private clampScroll(px: number): number {
+    return THREE.MathUtils.clamp(px, scrollForProduct(0), scrollForProduct(STUDIO_PRODUCTS.length - 1));
+  }
+
+  private nearestProductToScroll(): number {
+    let nearest = 0;
+    for (let i = 1; i < STUDIO_PRODUCTS.length; i++) {
+      if (
+        Math.abs(scrollForProduct(i) - this.scrollT) <
+        Math.abs(scrollForProduct(nearest) - this.scrollT)
+      ) {
+        nearest = i;
+      }
+    }
+    return nearest;
+  }
+
+  private setScroll(px: number): void {
+    this.scrollT = this.clampScroll(px);
+    this.setCurrent(this.nearestProductToScroll());
+  }
+
+  private snapToProduct(index: number): void {
+    const next = THREE.MathUtils.clamp(index, 0, STUDIO_PRODUCTS.length - 1);
+    if (this.canScroll()) this.scrollT = scrollForProduct(next);
+    this.setCurrent(next);
+  }
+
+  private setCurrent(index: number): void {
+    if (index === this.currentIndex) return;
+    this.currentIndex = index;
+    this.callbacks.onCurrentProductChange(index);
   }
 
   private applyResize = (): void => {
@@ -583,7 +679,9 @@ export class ProductsStageEngine {
     const vw = Math.max(1, Math.round(rect.width || window.innerWidth));
     const vh = Math.max(1, Math.round(rect.height || window.innerHeight));
     this.layout = computeFrameLayout(vw, vh);
-    this.scrollT = Math.min(this.scrollT, this.getMaxScrollPx());
+    this.scrollT = this.canScroll() ? scrollForProduct(this.currentIndex) : 0;
+    this.scrollC = this.scrollT;
+    this.hotspotIndex = -1;
 
     this.renderer.setSize(vw, vh, false);
     this.camera.aspect = FRAME_W / FRAME_H;
@@ -603,6 +701,9 @@ export class ProductsStageEngine {
     this.ghostCanvas.height = Math.round(vh * dpr);
 
     this.callbacks.onLayoutChange(this.layout);
+
+    // Resizing clears the canvas, so redraw on the next frame
+    this.needsRender = true;
   };
 
   private bindEvents(): void {
@@ -613,12 +714,17 @@ export class ProductsStageEngine {
       (entries) => {
         const entry = entries[0];
         this.isVisibleInViewport = entry ? entry.isIntersecting : true;
+        this.needsRender = true;
+        if (entry && entry.intersectionRatio >= REVEAL_VISIBLE_RATIO) {
+          this.revealRequested = true;
+          this.tryStartReveal();
+        }
         if (this.isVisibleInViewport && !this.disposed && !this.rafId && !this.timeoutId) {
           this.lastTime = performance.now();
           this.scheduleNextFrame();
         }
       },
-      { threshold: 0.02 }
+      { threshold: [0.02, REVEAL_VISIBLE_RATIO] }
     );
     this.intersectionObserver.observe(this.container);
 
@@ -704,10 +810,8 @@ export class ProductsStageEngine {
         }
         this.colT = Math.max(0, Math.min(MAX_COL_PX, nextCol));
       } else if (this.mode === 'scene1') {
-        const maxScroll = this.getMaxScrollPx();
-        if (maxScroll > 0) {
-          const nextScroll = this.scrollT - dx / Math.max(0.2, this.layout.s);
-          this.scrollT = Math.max(0, Math.min(maxScroll, nextScroll));
+        if (this.canScroll()) {
+          this.setScroll(this.scrollT - dx / Math.max(0.2, this.layout.s));
           if (this.dragMoved) this.callbacks.onCursorChange('grabbing');
         }
       }
@@ -735,6 +839,7 @@ export class ProductsStageEngine {
     this.dragStartX = e.clientX;
     this.dragStartY = e.clientY;
     this.dragLastX = e.clientX;
+    this.dragStartIndex = this.currentIndex;
     try {
       this.glCanvas.setPointerCapture(e.pointerId);
     } catch {
@@ -755,14 +860,12 @@ export class ProductsStageEngine {
       // Ignore
     }
 
-    if (!this.dragMoved) {
+    // A cancelled pointer means the browser took over for page scroll, so it is never a tap
+    if (!this.dragMoved && e.type !== 'pointercancel') {
       const hitIndex = this.raycastProductAtClient(e.clientX, e.clientY);
       if (hitIndex >= 0) {
         const wasAlreadyCurrent = hitIndex === this.currentIndex;
-        if (!wasAlreadyCurrent) {
-          this.currentIndex = hitIndex;
-          this.callbacks.onCurrentProductChange(hitIndex);
-        }
+        this.snapToProduct(hitIndex);
         // Mouse click or tapping an already-selected product on touch flies it directly to the bag
         if (e.pointerType !== 'touch' || wasAlreadyCurrent) {
           this.callbacks.onScene2ProductClick(hitIndex);
@@ -770,10 +873,15 @@ export class ProductsStageEngine {
       }
     }
 
-    if (this.dragMoved && this.mode === 'scene1') {
-      // After a lineup scroll, keep the centered product selected instead of the one under the cursor
-      this.callbacks.onCursorChange('grab');
-      return;
+    if (this.mode === 'scene1' && this.canScroll()) {
+      // Settle on a product; a short flick is enough to move to the next one
+      const draggedPx = this.dragStartX - e.clientX;
+      const flicked = this.currentIndex === this.dragStartIndex && Math.abs(draggedPx) > 36;
+      this.snapToProduct(this.currentIndex + (this.dragMoved && flicked ? Math.sign(draggedPx) : 0));
+      if (this.dragMoved) {
+        this.callbacks.onCursorChange('grab');
+        return;
+      }
     }
 
     this.updateHoverAtClient(e.clientX, e.clientY);
@@ -782,7 +890,7 @@ export class ProductsStageEngine {
   /**
    * Embedded-section-safe wheel handler:
    * - In Scene 1: lets normal vertical page scroll pass through naturally so visitors are never trapped!
-   * - In Scene 2: horizontal scroll (trackpad swipe / Shift+wheel) scrubs smoothly sideways through all 6 products,
+   * - In Scene 2: horizontal scroll (trackpad swipe / Shift+wheel) scrubs smoothly sideways through the products,
    *   and scrolling backwards at the start returns smoothly to Scene 1!
    */
   private onWheel = (e: WheelEvent): void => {
@@ -793,12 +901,13 @@ export class ProductsStageEngine {
     if (!isHorizontalGesture) return;
 
     if (this.mode === 'scene1') {
-      const maxScroll = this.getMaxScrollPx();
-      if (maxScroll <= 0) return;
+      if (!this.canScroll()) return;
       e.preventDefault();
       const rawDelta = absX >= absY ? e.deltaX : e.deltaY;
       const scaled = e.deltaMode === 1 ? rawDelta * 40 : rawDelta * 0.9;
-      this.scrollT = Math.max(0, Math.min(maxScroll, this.scrollT + scaled / Math.max(0.2, this.layout.s)));
+      this.setScroll(this.scrollT + scaled / Math.max(0.2, this.layout.s));
+      if (this.wheelQuietTimer !== null) window.clearTimeout(this.wheelQuietTimer);
+      this.wheelQuietTimer = window.setTimeout(() => this.snapToProduct(this.currentIndex), 140);
       return;
     }
 
@@ -835,14 +944,13 @@ export class ProductsStageEngine {
   private onKeyDown = (e: KeyboardEvent): void => {
     if (!this.isVisibleInViewport) return;
     if (this.mode === 'scene1') {
-      const maxScroll = this.getMaxScrollPx();
-      if (maxScroll <= 0) return;
+      if (!this.canScroll()) return;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        this.scrollT = Math.min(maxScroll, this.scrollT + 180);
+        this.snapToProduct(this.currentIndex + 1);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        this.scrollT = Math.max(0, this.scrollT - 180);
+        this.snapToProduct(this.currentIndex - 1);
       }
     }
     if (this.mode === 'scene2' || this.mode === 'entering2') {
@@ -884,10 +992,7 @@ export class ProductsStageEngine {
 
   public selectProduct(index: number): void {
     if (index < 0 || index >= this.products.length) return;
-    if (index !== this.currentIndex) {
-      this.currentIndex = index;
-      this.callbacks.onCurrentProductChange(index);
-    }
+    this.snapToProduct(index);
   }
 
   public enterScene2(clickedIndex?: number): void {
@@ -1155,6 +1260,13 @@ export class ProductsStageEngine {
     const hoverLiftWorld = (0.03 * FRAME_H) / this.lineupPpu;
     const hoverSpinRad = THREE.MathUtils.degToRad(16);
 
+    // `stageMoving` also refreshes the shadow map; `cameraMoving` only needs a redraw
+    if (this.revealElapsed >= 0 && !this.revealDone) this.revealElapsed += dt;
+    let stageMoving = this.needsRender || this.mode !== 'scene1' || !this.revealDone;
+    let cameraMoving = false;
+    this.needsRender = false;
+    let lowestReveal = 1;
+
     for (let i = 0; i < this.products.length; i++) {
       const p = this.products[i];
       const activeHover =
@@ -1167,8 +1279,19 @@ export class ProductsStageEngine {
       stepCriticallyDampedSpring(p.spring, target, omega, dt);
 
       const s = p.spring.value;
-      p.visualGroup.position.y = hoverLiftWorld * s;
+      if (Math.abs(target - s) > 0.0005 || Math.abs(p.spring.velocity) > 0.0005) stageMoving = true;
+
+      const reveal = this.getReveal(i);
+      lowestReveal = Math.min(lowestReveal, reveal);
+      if (!this.revealDone) p.fadeMaterials.forEach((m) => (m.opacity = reveal));
+
+      p.visualGroup.position.y = hoverLiftWorld * s + REVEAL_DROP * (1 - reveal);
       p.visualGroup.rotation.y = p.spinDir * hoverSpinRad * s;
+    }
+
+    if (!this.revealDone) {
+      (this.floorMesh.material as THREE.ShadowMaterial).opacity = FLOOR_SHADOW_OPACITY * lowestReveal;
+      if (lowestReveal >= 1) this.revealDone = true;
     }
 
     // 2. Mode kinematics
@@ -1178,6 +1301,7 @@ export class ProductsStageEngine {
       const k = 1 - Math.exp(-3.2 * dt);
       this.parX += (targetParX - this.parX) * k;
       this.parY += (targetParY - this.parY) * k;
+      if (Math.abs(targetParX - this.parX) + Math.abs(targetParY - this.parY) > 0.001) cameraMoving = true;
 
       const parWorldX = (this.parX * 0.014 * FRAME_W) / this.lineupPpu;
       const parWorldY = (-this.parY * 0.012 * FRAME_H) / this.lineupPpu;
@@ -1189,29 +1313,13 @@ export class ProductsStageEngine {
       );
       this.camera.lookAt(BASE_CAM_TARGET);
 
-      // Horizontal lineup scroll with auto-select of the product nearest the view center
-      const scrollLerp = 1 - Math.exp(-9 * dt);
-      this.scrollC += (this.scrollT - this.scrollC) * scrollLerp;
-      this.cluster.position.x = this.clusterRestPos.x - this.scrollC / this.lineupPpu;
-
-      if ((this.isDragging && this.dragMoved) || Math.abs(this.scrollT - this.scrollC) > 1.5) {
-        const viewCenterPx = FRAME_W / 2;
-        let nearest = this.currentIndex;
-        let bestDist = Infinity;
-        for (let i = 0; i < this.products.length; i++) {
-          const box = this.products[i].spec.box;
-          const centerPx = (box[0] + box[1]) * 0.5 - this.scrollC;
-          const dist = Math.abs(centerPx - viewCenterPx);
-          if (dist < bestDist) {
-            bestDist = dist;
-            nearest = i;
-          }
-        }
-        if (nearest !== this.currentIndex) {
-          this.currentIndex = nearest;
-          this.callbacks.onCurrentProductChange(nearest);
-        }
+      // Horizontal lineup scroll (compact layouts)
+      const scrollGap = this.scrollT - this.scrollC;
+      if (Math.abs(scrollGap) > 0.1) {
+        this.scrollC += this.reducedMotion ? scrollGap : scrollGap * (1 - Math.exp(-9 * dt));
+        stageMoving = true;
       }
+      this.cluster.position.x = this.clusterRestPos.x - this.scrollC / this.lineupPpu;
     } else if (this.mode === 'entering2') {
       this.transitionElapsed += dt;
       const colLerp = 1 - Math.exp(-5.5 * dt);
@@ -1282,6 +1390,12 @@ export class ProductsStageEngine {
       }
     }
 
+    const hotspotTarget = this.hoveredIndex >= 0 ? this.hoveredIndex : this.currentIndex;
+    if (!stageMoving && !cameraMoving && this.hotspotIndex === hotspotTarget) {
+      this.scheduleNextFrame();
+      return;
+    }
+
     // 3. Update dynamic contact shadows based on each product's live world position & height
     this.world.updateMatrixWorld(true);
     for (let i = 0; i < this.products.length; i++) {
@@ -1292,11 +1406,12 @@ export class ProductsStageEngine {
       const f = Math.max(0, 1 - h / Math.max(0.05, 0.9 * p.radius));
       p.contactShadow.position.set(_v3a.x, 0.004, _v3a.z);
       p.contactShadow.scale.set(scaleFactor * this.cluster.scale.x, 1, scaleFactor * this.cluster.scale.z);
-      p.contactShadowMat.opacity = 0.38 * f * f;
+      p.contactShadowMat.opacity = 0.38 * f * f * this.getReveal(i);
     }
 
     // 4. Render frame
     this.camera.updateMatrixWorld(true);
+    if (stageMoving) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
 
     // 5. Project hotspot onto active/hovered product front anchor
@@ -1316,10 +1431,23 @@ export class ProductsStageEngine {
 
       const sx = (_v3a.x * 0.5 + 0.5) * this.layout.vw;
       const sy = (1 - (_v3a.y * 0.5 + 0.5)) * this.layout.vh;
+
+      // Glide between products, then stay locked to the active one
+      if (this.hotspotIndex < 0 || this.reducedMotion) {
+        this.hotspotX = sx;
+        this.hotspotY = sy;
+      } else {
+        const follow = 1 - Math.exp(-14 * dt);
+        this.hotspotX += (sx - this.hotspotX) * follow;
+        this.hotspotY += (sy - this.hotspotY) * follow;
+      }
+      const settled = Math.abs(sx - this.hotspotX) + Math.abs(sy - this.hotspotY) < 0.3;
+      this.hotspotIndex = settled || this.hotspotIndex < 0 ? hotspotIdx : this.products.length;
+
       this.callbacks.onHotspotFrame({
-        visible: _v3a.z < 1 && sx > -40 && sx < this.layout.vw + 40,
-        x: sx,
-        y: sy,
+        visible: this.revealDone && _v3a.z < 1 && sx > -40 && sx < this.layout.vw + 40,
+        x: this.hotspotX,
+        y: this.hotspotY,
         productIndex: hotspotIdx,
       });
     } else {
@@ -1333,6 +1461,7 @@ export class ProductsStageEngine {
     if (this.disposed || !this.isVisibleInViewport) return;
     if (this.isSoftwareGl) {
       this.afterSoftwareDraw(() => {
+        this.timeoutId = 0; // Lets the loop restart after the section leaves the viewport
         if (!this.disposed && this.isVisibleInViewport) {
           this.tick(performance.now());
         }
@@ -1357,7 +1486,7 @@ export class ProductsStageEngine {
           this.timeoutId = window.setTimeout(poll, 5);
         } else {
           if (sync) gl.deleteSync(sync);
-          this.timeoutId = window.setTimeout(cb, 80);
+          this.timeoutId = window.setTimeout(cb, 16);
         }
       };
       this.timeoutId = window.setTimeout(poll, 5);
