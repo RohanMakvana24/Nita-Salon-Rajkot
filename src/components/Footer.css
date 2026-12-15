@@ -1,0 +1,657 @@
+/* ==========================================================================
+   Joie Salon — Interactive Animated Architectural Footer
+   Real-time fluid silk & bokeh canvas, 3D tilt concierge card,
+   kinetic proximity wordmark, and dual-theme parity.
+   ========================================================================== */
+
+.js-footer {
+  --jf-bg: #181F18;
+  --jf-surface: rgba(33, 42, 33, 0.84);
+  --jf-surface-solid: #212A21;
+  --jf-ink: #F7F5EE;
+  --jf-muted: #A3AC96;
+  --jf-accent: #B9A36A;
+  --jf-accent-ink: #222420;
+  --jf-line: rgba(163, 172, 150, 0.2);
+  --jf-line-strong: rgba(185, 163, 106, 0.36);
+  --jf-pill-bg: rgba(247, 245, 238, 0.05);
+  --jf-letter-face: #2B362B;
+  --jf-letter-edge: #121812;
+  --jf-letter-rim: rgba(185, 163, 106, 0.42);
+  --jf-letter-glow: rgba(185, 163, 106, 0.28);
+
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background-color: var(--jf-bg);
+  color: var(--jf-ink);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+html[data-theme="light"] .js-footer {
+  --jf-bg: #F7F5EE;
+  --jf-surface: rgba(255, 255, 255, 0.9);
+  --jf-surface-solid: #FFFFFF;
+  --jf-ink: #222420;
+  --jf-muted: #545A4F;
+  --jf-accent: #737B4C;
+  --jf-accent-ink: #FFFFFF;
+  --jf-line: rgba(57, 70, 56, 0.14);
+  --jf-line-strong: rgba(57, 70, 56, 0.24);
+  --jf-pill-bg: rgba(57, 70, 56, 0.05);
+  --jf-letter-face: #394638;
+  --jf-letter-edge: #222420;
+  --jf-letter-rim: rgba(185, 163, 106, 0.48);
+  --jf-letter-glow: rgba(115, 123, 76, 0.24);
+}
+
+/* Real-time interactive Canvas backdrop */
+.js-footer__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle cursor-reactive spotlight */
+.js-footer__spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.js-footer:hover .js-footer__spotlight {
+  opacity: 1;
+}
+
+.js-footer__container {
+  position: relative;
+  z-index: 2;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(52px, 6vw, 84px) clamp(20px, 4vw, 48px) 0;
+}
+
+/* ==========================================================================
+   Main Grid: Brand & Studio Details | Nav Columns | Interactive 3D Card
+   ========================================================================== */
+
+.js-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.45fr) minmax(0, 1.15fr);
+  gap: clamp(32px, 4vw, 56px);
+  align-items: start;
+}
+
+.js-footer__tagline {
+  margin: 18px 0 0;
+  max-width: 34ch;
+  color: var(--jf-muted);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+/* Interactive Copy Address button */
+.js-footer__address-wrap {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.js-footer__copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--jf-line);
+  background: var(--jf-pill-bg);
+  color: var(--jf-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-footer__copy-btn:hover {
+  border-color: var(--jf-accent);
+  transform: translateY(-1px);
+}
+
+.js-footer__copy-btn[data-copied="true"] {
+  border-color: var(--jf-accent);
+  color: var(--jf-accent);
+}
+
+/* Social buttons row */
+.js-footer__socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.js-footer__social-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--jf-line);
+  background: var(--jf-pill-bg);
+  color: var(--jf-ink);
+  text-decoration: none;
+  transition:
+    border-color 0.22s ease,
+    color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.js-footer__social-link:hover {
+  border-color: var(--jf-accent);
+  color: var(--jf-accent);
+  box-shadow: 0 8px 20px -6px var(--jf-letter-glow);
+}
+
+/* Navigation Columns */
+.js-footer__nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.js-footer__col-title {
+  margin: 0 0 16px;
+  color: var(--jf-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.js-footer__link-list {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.js-footer__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 3px;
+  color: var(--jf-muted);
+  font-size: 15px;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-footer__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--jf-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-footer__link:hover {
+  color: var(--jf-ink);
+  transform: translateX(3px);
+}
+
+.js-footer__link:hover::after {
+  transform: scaleX(1);
+}
+
+.js-footer__link-arrow {
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-footer__link:hover .js-footer__link-arrow {
+  opacity: 0.9;
+  transform: translate(0, 0);
+}
+
+/* ==========================================================================
+   3D Interactive Concierge Booking Card
+   ========================================================================== */
+
+.js-footer__card-perspective {
+  perspective: 1000px;
+}
+
+.js-footer__card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 2.4vw, 28px);
+  border-radius: 18px;
+  border: 1px solid var(--jf-line-strong);
+  background: var(--jf-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform-style: preserve-3d;
+  box-shadow:
+    0 18px 40px -16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 767px) {
+  .js-footer__card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transform-style: flat;
+  }
+}
+
+html[data-theme="light"] .js-footer__card {
+  box-shadow:
+    0 16px 36px -14px rgba(34, 36, 32, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.js-footer__card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.js-footer__card:hover .js-footer__card-glare {
+  opacity: 1;
+}
+
+.js-footer__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.js-footer__card-title {
+  margin: 0;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--jf-ink);
+}
+
+.js-footer__hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--jf-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Segmented service tabs */
+.js-footer__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid var(--jf-line);
+  background: var(--jf-pill-bg);
+}
+
+.js-footer__tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--jf-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.js-footer__tab[aria-selected="true"] {
+  color: var(--jf-accent-ink);
+}
+
+.js-footer__tab-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 8px;
+  background: var(--jf-accent);
+  box-shadow: 0 4px 12px -2px var(--jf-letter-glow);
+}
+
+.js-footer__service-summary {
+  margin: 14px 0 0;
+  min-height: 44px;
+  color: var(--jf-muted);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.js-footer__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 16px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  background: #737B4C;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.js-footer__cta:hover {
+  background: #394638;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -8px var(--jf-letter-glow);
+}
+
+html[data-theme="dark"] .js-footer__cta:hover {
+  background: #B9A36A;
+  color: #222420;
+}
+
+.js-footer__cta-icon {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-footer__cta:hover .js-footer__cta-icon {
+  transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   Bottom Control Strip (Copyright | Ambience Lighting | Back to Top)
+   ========================================================================== */
+
+.js-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: clamp(36px, 4.5vw, 56px);
+  padding-block: 18px;
+  border-top: 1px solid var(--jf-line);
+  border-bottom: 1px solid var(--jf-line);
+}
+
+.js-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0;
+  color: var(--jf-muted);
+  font-size: 14px;
+}
+
+/* Interactive Ambience Switcher */
+.js-footer__ambience {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--jf-line);
+  background: var(--jf-pill-bg);
+}
+
+.js-footer__ambience-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--jf-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.js-footer__ambience-btn[aria-pressed="true"] {
+  color: var(--jf-ink);
+}
+
+.js-footer__ambience-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--jf-surface-solid);
+  border: 1px solid var(--jf-line-strong);
+}
+
+.js-footer__swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Back to top button */
+.js-footer__top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--jf-line);
+  background: var(--jf-pill-bg);
+  color: var(--jf-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-footer__top-btn:hover {
+  border-color: var(--jf-accent);
+  color: var(--jf-accent);
+  transform: translateY(-2px);
+}
+
+.js-footer__top-arrow {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-footer__top-btn:hover .js-footer__top-arrow {
+  transform: translateY(-3px);
+}
+
+/* ==========================================================================
+   Interactive 3D Kinetic Wordmark Stage ("JOIE SALON")
+   ========================================================================== */
+
+.js-footer__stage {
+  position: relative;
+  padding: clamp(28px, 4vw, 48px) 0 clamp(22px, 3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.js-footer__wordmark {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: clamp(1px, 0.5vw, 8px);
+  width: 100%;
+  transform-style: preserve-3d;
+}
+
+.js-footer__word-gap {
+  width: clamp(10px, 2.2vw, 34px);
+  flex-shrink: 0;
+}
+
+.js-footer__letter-btn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-weight: 900;
+  font-size: clamp(44px, 11.8vw, 180px);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  color: var(--jf-letter-face);
+  -webkit-text-stroke: 1px var(--jf-letter-rim);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: color 0.25s ease, -webkit-text-stroke-color 0.25s ease;
+  text-shadow:
+    0 1px 0 var(--jf-letter-edge),
+    0 2px 0 var(--jf-letter-edge),
+    0 3px 0 var(--jf-letter-edge),
+    0 4px 0 var(--jf-letter-edge),
+    0 14px 26px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .js-footer__letter-btn {
+  text-shadow:
+    0 1px 0 #121812,
+    0 2px 0 #121812,
+    0 3px 0 #121812,
+    0 4px 0 #121812,
+    0 5px 0 #121812,
+    0 18px 30px rgba(0, 0, 0, 0.65),
+    0 0 28px var(--jf-letter-glow);
+}
+
+.js-footer__letter-btn:hover,
+.js-footer__letter-btn[data-lit="true"] {
+  color: var(--jf-accent);
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.45);
+}
+
+.js-footer__stage-hint {
+  margin: 14px 0 0;
+  color: var(--jf-muted);
+  font-size: 13px;
+  opacity: 0.78;
+  text-align: center;
+}
+
+/* Focus visibility */
+.js-footer a:focus-visible,
+.js-footer button:focus-visible {
+  outline: 2px solid var(--jf-accent);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .js-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .js-footer__card-perspective {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .js-footer__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .js-footer__nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .js-footer__bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .js-footer__nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+  .js-footer__tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-footer * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

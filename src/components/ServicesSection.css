@@ -1,0 +1,143 @@
+#services.salon-services {
+  --service-ink: #f4eadc;
+  --service-muted: #b8a48d;
+  --service-gold: #e2ba7e;
+  --service-panel: #1b1510;
+  --service-line: #c9a16d30;
+  background: #0c0907;
+  border-color: var(--service-line);
+}
+
+html[data-theme='light'] #services.salon-services {
+  --service-ink: #232c3b;
+  --service-muted: #4b5563;
+  --service-gold: #363d49;
+  --service-panel: #fff;
+  --service-line: rgb(35 44 59 / 14%);
+  background: #f7f5ee;
+}
+
+.salon-services__heading,
+.salon-services__consultation > div:first-child > p:first-child { color: var(--service-ink); }
+.salon-services__heading-accent { color: var(--service-gold); }
+.salon-services__consultation > div:first-child > p:last-child { color: var(--service-muted); }
+.salon-services__consultation { background: var(--service-panel); border-color: var(--service-line); }
+html[data-theme='light'] .service-character-card__arch { background: linear-gradient(145deg, #434C5E, #2E3440); }
+html[data-theme='light'] .service-character-card[data-featured='true'] .service-character-card__arch { background: linear-gradient(145deg, #363D49, #232C3B); }
+html[data-theme='light'] .service-character-card__signature { background: #232C3B; color: #F5F7FA; }
+#services .service-deck { column-gap: 30px; row-gap: 46px; padding-inline: 0; }
+.service-character-card { display: flex; flex-direction: column; height: 100%; isolation: isolate; }
+.service-character-card__stage { position: relative; height: 263px; flex-shrink: 0; z-index: 2; }
+.service-character-card__arch { position: absolute; inset: 25px 28px 9px; background: linear-gradient(145deg, #cfb28a, #ac8757); border-radius: 150px 150px 13px 13px; overflow: hidden; }
+.service-character-card__arch > span { position: absolute; top: 63px; left: -6px; right: -6px; text-align: center; font-family: var(--font-display); font-size: 58px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: #fff2d92b; transform: rotate(-9deg); }
+.service-character-card[data-featured='true'] .service-character-card__arch { background: linear-gradient(145deg, #e5be79, #b17c35); }
+.service-character-card__stage::before { content: ''; position: absolute; z-index: 2; bottom: -8px; left: 24%; right: 24%; height: 18px; background: #49301d30; border-radius: 50%; filter: blur(5px); }
+.service-character-card__stage::after { content: ''; position: absolute; left: 10px; right: 10px; height: 16px; bottom: -7px; background: var(--service-panel); border: 1px solid var(--service-line); border-radius: 50%; }
+.service-character-card__stage > img { position: absolute; left: 50%; bottom: -8px; width: 100%; height: 273px; object-fit: contain; object-position: center bottom; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 6px 4px #34200e20); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.service-character-card__stage > .image-skeleton--figure { position: absolute; inset: auto auto -8px 50%; width: 100%; height: 273px; transform: translateX(-50%); z-index: 3; }
+.service-character-card__spark { position: absolute; top: 49px; right: 22px; display: grid; place-items: center; width: 33px; height: 33px; border-radius: 11px; border: 1px solid var(--service-line); color: var(--service-gold); background: var(--service-panel); transform: rotate(9deg); z-index: 4; }
+.service-character-card__signature { position: absolute; z-index: 4; left: 8px; top: 155px; background: #fff2d9; color: #805824; font-size: 6px; letter-spacing: .14em; font-weight: 600; padding: 9px; border-radius: 7px; transform: rotate(-7deg); box-shadow: 0 4px 18px #36210e15; }
+.service-character-card__body { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; padding: 24px 25px 21px; border: 1px solid var(--service-line); border-radius: 19px; background: var(--service-panel); box-shadow: 0 8px 22px #00000009; }
+.service-character-card__eyebrow { display: flex; justify-content: space-between; align-items: center; color: var(--service-gold); font-size: 8px; letter-spacing: .2em; }
+.service-character-card__eyebrow > span:last-child { opacity: .7; }
+.service-character-card__body h3 { font-family: var(--font-display); font-size: clamp(23px, 2.1vw, 28px); line-height: 1.12; letter-spacing: -.035em; font-weight: 550; color: var(--service-ink); margin: 14px 0 12px; }
+.service-character-card__body > p { font-size: 11px; line-height: 1.85; color: var(--service-muted); margin-bottom: 17px; }
+.service-character-card__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; margin-bottom: 20px; }
+.service-character-card__tags > span { display: inline-block; font-size: 8px; line-height: 1.5; padding: 5px 8px; border: 1px solid var(--service-line); border-radius: 99px; color: var(--service-muted); }
+.service-character-card__actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 15px; border-top: 1px solid var(--service-line); }
+.service-character-card__actions > a:first-child { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; font-size: 11px; color: var(--service-ink); }
+.service-character-card__actions > a:last-child { font-size: 8px; color: var(--service-muted); }
+.service-character-card__actions a:focus-visible { outline: 2px solid var(--service-gold); outline-offset: 5px; border-radius: 3px; }
+@media (hover: hover) and (min-width: 768px) { .service-character-card:hover .service-character-card__stage > img { transform: translateX(-50%) translateY(-5px); } }
+@media (max-width: 767px) {
+  .service-deck-arrow {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--service-line);
+    border-radius: 50%;
+    color: var(--service-ink);
+    cursor: pointer;
+  }
+
+  .service-deck-dot {
+    display: grid;
+    width: 15px;
+    height: 32px;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .service-deck-dot::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 100px;
+    background: var(--service-ink);
+    opacity: .32;
+    transition: opacity .25s ease;
+  }
+
+  .service-deck-dot[aria-pressed='true']::after { width: 13px; opacity: 1; }
+
+  #services .service-deck {
+    margin: 0;
+    padding: 8px 0 12px;
+    gap: 0;
+    perspective: 1200px;
+    perspective-origin: 50% 45%;
+    transform-style: preserve-3d;
+    overflow: visible;
+  }
+  #services .service-deck-card {
+    transform-style: preserve-3d;
+    transform-origin: 50% 55%;
+    transform:
+      translate3d(
+        calc(var(--deck-position-override, var(--deck-position)) * (100% + 28px) + var(--deck-drag, 0px)),
+        0px,
+        calc(var(--deck-depth) * -90px + var(--deck-drag-z, 0px))
+      )
+      rotateY(calc(var(--deck-position-override, var(--deck-position)) * -22deg + var(--deck-drag-tilt, 0deg)))
+      scale(calc(1 - var(--deck-depth) * 0.08));
+    opacity: var(--deck-opacity);
+    transition:
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 360ms ease;
+    will-change: transform, opacity;
+  }
+  #services .service-deck-card[data-pos='1'] {
+    opacity: var(--deck-reveal-next, 0);
+  }
+  #services .service-deck-card[data-pos='-1'] {
+    opacity: var(--deck-reveal-prev, 0);
+  }
+  #services .service-deck[data-two-cards='true'][data-drag-direction='previous'] .service-deck-card[data-pos='1'] {
+    --deck-position-override: -1;
+    opacity: var(--deck-reveal-prev, 0);
+  }
+  #services .service-deck-card[data-active='true'] {
+    opacity: 1;
+    cursor: grab;
+  }
+  #services .service-deck-card[data-active='true'] .service-character-card__stage > img,
+  #services .service-deck-card[data-active='true'] .service-character-card__stage > .image-skeleton--figure {
+    transform: translateX(-50%) translateY(-4px) scale(1.03);
+  }
+  #services .service-deck[data-dragging='true'] .service-deck-card { transition: none; }
+  #services .service-character-card { transform: none !important; }
+  .service-character-card__stage { height: 242px; }
+  .service-character-card__stage > img { height: 254px; }
+  .service-character-card__stage > .image-skeleton--figure { height: 254px; }
+  .service-character-card__arch { inset: 24px 22px 9px; }
+  .service-character-card__body { padding: 23px 22px 20px; }
+  .service-character-card__body h3 { font-size: 26px; }
+  .service-character-card__body > p { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-character-card__stage > img,
+  #services .service-deck-card,
+  .service-deck-dot::after { transition: none; }
+}
