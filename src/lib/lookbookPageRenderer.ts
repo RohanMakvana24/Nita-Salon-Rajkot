@@ -352,7 +352,7 @@ export async function renderLookbookPageToCanvas(
     ctx.fillStyle = volume.coverFoil;
     ctx.globalAlpha = 0.8;
     ctx.font = `500 ${Math.round(width * 0.02)}px "Plus Jakarta Sans", sans-serif`;
-    ctx.fillText(page.body ?? 'Jyoti Nagar Main Rd · Behind Crystal Mall, Rajkot', centerX, height * 0.635);
+    ctx.fillText(page.body ?? 'Nita’s Building, Kotecha Cir · Kailash Nagar, Rajkot', centerX, height * 0.635);
     ctx.fillText(page.kicker ?? 'NITA’S SALON · RAJKOT', centerX, height * 0.88);
     ctx.globalAlpha = 1;
     return;

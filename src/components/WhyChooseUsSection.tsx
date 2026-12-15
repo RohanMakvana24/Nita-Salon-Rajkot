@@ -20,9 +20,9 @@ const PILLARS = [
   },
   {
     icon: MapPin,
-    title: 'Behind Crystal Mall, Rajkot',
+    title: 'Near Kotecha Chowk, Rajkot',
     detail:
-      'Jyoti Nagar Main Road, Near Masoom School, Ghanshyam Nagar. Get directions below or message us before your visit.',
+      'Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot, Gujarat 360007.',
   },
 ];
 

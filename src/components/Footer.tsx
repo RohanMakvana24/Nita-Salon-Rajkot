@@ -511,7 +511,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
           <div>
             <BrandLogo size="lg" theme={theme} />
             <p className="js-footer__tagline">
-              Hair, skincare &amp; bridal studio crafted exclusively for women at Jyoti Nagar Main Road, Rajkot.
+              Hair, skincare &amp; bridal studio crafted exclusively for women at Nita’s Building, Kotecha Cir, Kailash Nagar, Rajkot.
             </p>
 
             <div className="js-footer__address-wrap">
@@ -523,8 +523,8 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
                 aria-label="Copy salon address to clipboard"
               >
                 <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-[26ch]">
-                  {copied ? 'Address copied to clipboard' : 'Jyoti Nagar, Behind Crystal Mall'}
+                <span className="truncate max-w-[30ch]">
+                  {copied ? 'Address copied to clipboard' : 'Nita’s Building, Kotecha Cir, Kailash Nagar'}
                 </span>
                 <AnimatePresence mode="wait" initial={false}>
                   {copied ? (

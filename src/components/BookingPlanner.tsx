@@ -76,14 +76,14 @@ export function BookingPlanner() {
       <div className="booking-planner__intro">
         <p className="salon-visit__eyebrow">A BOUNCY BLOWOUT. A BRIDAL GLOW. YOUR MOMENT.</p>
         <h3 id="booking-heading">Effortless beauty.<br /><em>Great plans.</em></h3>
-        <p>From your favourite chair at Jyoti Nagar to your wedding festivities. Let’s plan time to look and feel radiant.</p>
+        <p>From your favourite chair at Kotecha Chowk, Kailash Nagar to your wedding festivities. Let’s plan time to look and feel radiant.</p>
         <div className="booking-planner__ticket" aria-live="polite">
           <span className="booking-planner__ticket-label">YOUR SALON ITINERARY <Scissors size={16} /></span>
           <strong>{service}</strong>
           <span>{selectedMode.title}</span>
           <div className="booking-planner__ticket-rule" />
           <div><span>WHEN</span><b>{readableDate(date)}</b><small>{time ? `${time} · India time` : 'Your preferred time'}</small></div>
-          <div><span>WHERE</span><b>{special && location === 'At your venue' ? venue || 'Your event venue' : 'Nita’s Salon'}</b><small>{special ? `${guests} ${guests === '1' ? 'person' : 'people'} · By arrangement` : 'Jyoti Nagar, Rajkot'}</small></div>
+          <div><span>WHERE</span><b>{special && location === 'At your venue' ? venue || 'Your event venue' : 'Nita’s Salon'}</b><small>{special ? `${guests} ${guests === '1' ? 'person' : 'people'} · By arrangement` : 'Nita’s Building, Kotecha Cir, Kailash Nagar, Rajkot'}</small></div>
           <span className="booking-planner__ticket-foot"><Clock3 size={13} /> A request today. A glowing look ahead.</span>
         </div>
         <a className="salon-visit__link" href={BUSINESS_INFO.phoneHref}>Prefer a conversation? {BUSINESS_INFO.phoneDisplay} <ArrowUpRight size={14} /></a>

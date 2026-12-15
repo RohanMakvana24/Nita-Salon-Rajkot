@@ -37,15 +37,15 @@ export const VisitAndBookSection: React.FC = () => {
             />
           </div>
           <p className="salon-visit__lede">
-            Jyoti Nagar Main Road · Behind Crystal Mall.
+            Nita’s Building, Kotecha Cir · Near Hotel KK International.
             <br />
-            Find your chair at Nita’s Salon, Rajkot.
+            Find your chair at Nita’s Salon, Kailash Nagar, Rajkot.
           </p>
         </div>
 
         <div className="salon-visit__grid">
           <div className="salon-visit__info">
-            <p className="salon-visit__eyebrow">JYOTI NAGAR · RAJKOT 360005</p>
+            <p className="salon-visit__eyebrow">KOTECHA CHOWK · KAILASH NAGAR · RAJKOT 360007</p>
             <h3>
               Great hair.
               <br />

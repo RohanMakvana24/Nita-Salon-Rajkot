@@ -13,4 +13,4 @@ function getSiteUrl(): string | undefined {
 export const SITE_URL = getSiteUrl();
 export const SEO_TITLE = "Nita’s Salon — Ladies Hair, Skin & Bridal Studio in Rajkot";
 export const SEO_DESCRIPTION =
-  "Rated 4.9★ ladies hair, skin & bridal salon at Jyoti Nagar Main Road, Behind Crystal Mall, Rajkot. Expert layer cuts, caramel balayage, keratin smoothing, hydra-glow facials, nail art & bridal makeup. Call +91 82828 48453.";
+  "Rated 4.9★ ladies hair, skin & bridal salon at Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot 360007. Expert layer cuts, caramel balayage, keratin smoothing, hydra-glow facials, nail art & bridal makeup. Call +91 82828 48453.";

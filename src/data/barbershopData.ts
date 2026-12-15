@@ -86,21 +86,21 @@ export const BUSINESS_INFO: BusinessContactInfo = {
   name: 'Nita’s Salon',
   shortName: 'NITA’S SALON',
   descriptor: 'FOR LADIES',
-  streetAddress: 'Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall',
+  streetAddress: 'Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar',
   locality: 'Rajkot',
   region: 'Gujarat',
-  postalCode: '360005',
+  postalCode: '360007',
   country: 'India',
   fullAddress:
-    'Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Ghanshyam Nagar, Rajkot, Gujarat 360005',
-  neighborhood: 'Jyoti Nagar · Behind Crystal Mall, Rajkot',
+    'Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot, Gujarat 360007',
+  neighborhood: 'Kotecha Chowk · Kailash Nagar, Rajkot',
   phoneDisplay: '+91 82828 48453',
   phoneHref: 'tel:+918282848453',
   bookingUrl: 'https://wa.me/919624396903',
   instagramUrl: 'https://www.instagram.com/joiesalonrajkot/',
   instagramHandle: '@joiesalonrajkot',
   googleMapsUrl:
-    'https://www.google.com/maps/place/JOIE+SALON/data=!4m6!3m5!1s0x3959cb2a0cca1f8b:0x8bcc0d4f34e7cbec!8m2!3d22.2842631!4d70.7610153!16s%2Fg%2F11y48p4nvq',
+    'https://www.google.com/maps/search/?api=1&query=Nita%E2%80%99s+Building%2C+Kotecha+Cir%2C+nr.+hotel+KK+international%2C+Near+Kotecha+Chowk%2C+Kailash+Nagar%2C+Rajkot%2C+Gujarat+360007',
   googleReviewsUrl: 'https://www.google.com/search?q=Nita’s+Salon+Rajkot',
   whatsappStatus: 'pending_verification',
   hoursStatus: 'pending_confirmation',
@@ -260,7 +260,7 @@ export const EVIDENCE_INVENTORY: EvidenceRecord[] = [
   {
     id: 'ev-address',
     item: 'Physical Address',
-    value: 'Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Ghanshyam Nagar, Rajkot, Gujarat 360005',
+    value: 'Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot, Gujarat 360007',
     category: 'supplied_fact',
     source: 'Rajkot ladies salon listing',
     draftBehavior: 'Display in Hero location line, Visit & Book section, Footer, and Google Maps link.',
@@ -308,7 +308,7 @@ export const INITIAL_GALLERY_SLOTS: GallerySlotItem[] = [
     aspectRatio: '4:5',
     status: 'awaiting_authentic_photo',
     framingNote:
-      'Reserved for client layer-cut and blow-dry transformations from Nita’s Salon, Jyoti Nagar, Rajkot.',
+      'Reserved for client layer-cut and blow-dry transformations from Nita’s Salon, Kotecha Chowk, Kailash Nagar, Rajkot.',
   },
   {
     id: 'slot-balayage-gloss',
@@ -815,7 +815,7 @@ export function buildProductWhatsAppUrl(
   const cleanNames = productNames.map((n) => n.trim()).filter(Boolean);
   const message =
     cleanNames.length > 0
-      ? `Hi Nita’s Salon (Rajkot), I would like to check availability / reserve these salon beauty products at your Jyoti Nagar studio: ${cleanNames.join(', ')}.`
+      ? `Hi Nita’s Salon (Rajkot), I would like to check availability / reserve these salon beauty products at your Kotecha Chowk, Kailash Nagar studio: ${cleanNames.join(', ')}.`
       : `Hi Nita’s Salon (Rajkot), I would like to inquire about your ladies salon hair & skin care products.`;
   return `${baseBookingUrl}?text=${encodeURIComponent(message)}`;
 }

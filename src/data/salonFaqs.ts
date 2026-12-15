@@ -38,7 +38,7 @@ export const SALON_FAQS: SalonFaqItem[] = [
     id: 'exact-location-parking',
     question: 'Where is Nita’s Salon located, and is parking available?',
     answer:
-      'We are located at Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Ghanshyam Nagar, Rajkot (Gujarat 360005), open Mon–Sun 10:00 AM to 8:00 PM. Convenient two-wheeler and four-wheeler parking is available right outside the salon.',
+      'We are located at Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot, Gujarat 360007, open Mon–Sun 10:00 AM to 8:00 PM. Convenient two-wheeler and four-wheeler parking is available right outside the salon.',
     category: 'location',
   },
   {

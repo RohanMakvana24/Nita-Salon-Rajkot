@@ -1,49 +1,53 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import type * as Leaflet from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { Plus, Minus, LocateFixed, Navigation, ArrowUpRight, RotateCw } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  Layers,
+  LocateFixed,
+  MapPin,
+  Minus,
+  Navigation,
+  Plus,
+  RotateCw,
+} from 'lucide-react';
 import { BUSINESS_INFO } from '../data/barbershopData';
 import { useTheme } from '../hooks/useActivity';
+import {
+  MapLandmarkId,
+  RAJKOT_LANDMARKS,
+  RajkotMapEngine,
+} from './map-3d/RajkotMapEngine';
 
-// Pin coordinates from the supplied Google Maps place listing.
-const SALON_COORDS: [number, number] = [22.2842631, 70.7610153];
-const DEFAULT_ZOOM = 16;
-
-const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-
-async function loadLeafletWithRetry(attempts = 3): Promise<typeof Leaflet> {
-  let lastError: unknown;
-  for (let i = 0; i < attempts; i++) {
-    try {
-      const mod = await import('leaflet');
-      return (mod.default ?? mod) as typeof Leaflet;
-    } catch (err) {
-      lastError = err;
-      if (i < attempts - 1) {
-        await new Promise((resolve) => setTimeout(resolve, 400 * (i + 1)));
-      }
-    }
-  }
-  throw lastError;
-}
+const LANDMARK_PILLS: { id: MapLandmarkId; label: string }[] = [
+  { id: 'nitas', label: 'Nita’s Salon' },
+  { id: 'kotecha-circle', label: 'Kotecha Cir' },
+  { id: 'bhalodiya-college', label: 'Bhalodiya Col.' },
+  { id: 'honest-plaza', label: 'Honest · SH23' },
+];
 
 export const NitaSalonMap: React.FC = () => {
   const theme = useTheme();
   const isLight = theme === 'light';
+  const initialIsLightRef = useRef(isLight);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<Leaflet.Map | null>(null);
-  const tileLayerRef = useRef<Leaflet.TileLayer | null>(null);
-  const [zoomLevel, setZoomLevel] = useState(DEFAULT_ZOOM);
-  const [shouldLoad, setShouldLoad] = useState(false);
-  const [mapStatus, setMapStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
-  const [retryCount, setRetryCount] = useState(0);
+  const canvasMountRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<RajkotMapEngine | null>(null);
 
-  // Trigger Leaflet load only once the Visit & Book section approaches the viewport
-  // so it never competes with initial page hydration or the 3D entrance animation.
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [mapStatus, setMapStatus] = useState<'idle' | 'ready' | 'error'>('idle');
+  const [retryCount, setRetryCount] = useState(0);
+  const [selectedLandmark, setSelectedLandmark] = useState<MapLandmarkId>('nitas');
+  const [isTopView, setIsTopView] = useState(false);
+  const [isDockOpen, setIsDockOpen] = useState(true);
+
+  const activeLandmark = RAJKOT_LANDMARKS[selectedLandmark];
+
+  // Lazy-mount the WebGL diorama once the Visit & Book section approaches the viewport
   useEffect(() => {
     if (shouldLoad) return;
     const node = wrapperRef.current;
@@ -59,216 +63,302 @@ export const NitaSalonMap: React.FC = () => {
           observer.disconnect();
         }
       },
-      { rootMargin: '500px 0px' }
+      { rootMargin: '280px 0px' }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
   }, [shouldLoad]);
 
+  // Initialize Three.js RajkotMapEngine once inside the isolated empty canvas container
   useEffect(() => {
     if (!shouldLoad) return;
-    const el = containerRef.current;
-    if (!el || mapRef.current) return;
+    const mountEl = canvasMountRef.current;
+    if (!mountEl || engineRef.current) return;
 
-    let cancelled = false;
-    setMapStatus('loading');
-
-    loadLeafletWithRetry()
-      .then((L) => {
-        if (cancelled || !containerRef.current || mapRef.current) return;
-
-        const map = L.map(containerRef.current, {
-          center: SALON_COORDS,
-          zoom: DEFAULT_ZOOM,
-          zoomControl: false,
-          scrollWheelZoom: false,
-          attributionControl: true,
-        });
-
-        const tiles = L.tileLayer(OSM_TILES, {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19,
-        }).addTo(map);
-
-        const pinIcon = L.divIcon({
-          className: 'joie-map-pin-wrapper',
-          iconSize: [44, 52],
-          iconAnchor: [22, 48],
-          popupAnchor: [0, -46],
-          html: `
-            <div style="position:relative;width:44px;height:52px;display:flex;align-items:center;justify-content:center;">
-              <span style="position:absolute;bottom:2px;width:24px;height:24px;border-radius:999px;background:rgba(115,123,76,0.34);animation:ping 2s cubic-bezier(0,0,0.2,1) infinite;"></span>
-              <div style="position:relative;width:36px;height:36px;border-radius:999px 999px 999px 0;transform:rotate(-45deg);background:#394638;border:2.5px solid #F7F5EE;box-shadow:0 8px 20px rgba(34,36,32,0.38);display:flex;align-items:center;justify-content:center;">
-                <span style="transform:rotate(45deg);color:#F7F5EE;font-weight:800;font-size:13px;font-family:sans-serif;letter-spacing:-0.02em;">N</span>
-              </div>
-            </div>
-          `,
-        });
-
-        const marker = L.marker(SALON_COORDS, { icon: pinIcon }).addTo(map);
-        marker.bindPopup(
-          `
-          <div style="font-family:system-ui,-apple-system,sans-serif;min-width:190px;padding:2px 0;">
-            <div style="font-weight:700;font-size:13px;color:#394638;letter-spacing:0.03em;">NITA’S SALON · FOR LADIES</div>
-            <div style="font-size:11.5px;color:#545A4F;margin-top:3px;line-height:1.4;">Jyoti Nagar Main Road, Near Masoom School, Behind Crystal Mall, Rajkot</div>
-            <div style="font-size:11px;color:#79543C;margin-top:4px;">Mon–Sun · 10:00 AM – 8:00 PM</div>
-          </div>
-          `,
-          { closeButton: false }
-        );
-
-        map.on('zoomend', () => {
-          setZoomLevel(map.getZoom());
-        });
-
-        const pane = map.getPane('tilePane');
-        if (pane) {
-          pane.style.filter = isLight
-            ? 'saturate(0.9) contrast(1.02)'
-            : 'invert(1) hue-rotate(195deg) brightness(0.88) contrast(1.08) saturate(0.4)';
+    try {
+      const engine = new RajkotMapEngine(
+        mountEl,
+        initialIsLightRef.current,
+        (landmarkId) => {
+          setSelectedLandmark(landmarkId);
+          setIsTopView(false);
         }
-
-        mapRef.current = map;
-        tileLayerRef.current = tiles;
-        setMapStatus('ready');
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setMapStatus('error');
-        }
-      });
+      );
+      engineRef.current = engine;
+      setMapStatus('ready');
+    } catch {
+      setMapStatus('error');
+    }
 
     return () => {
-      cancelled = true;
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
+      if (engineRef.current) {
+        engineRef.current.dispose();
+        engineRef.current = null;
       }
-      tileLayerRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldLoad, retryCount]);
 
-  // Apply dark-map filter cleanly on tile pane in dark mode (zero external API key needed)
+  // Sync light/dark theme dynamically without tearing down the WebGL context
   useEffect(() => {
-    const pane = mapRef.current?.getPane('tilePane');
-    if (!pane) return;
-    pane.style.filter = isLight
-      ? 'saturate(0.9) contrast(1.02)'
-      : 'invert(1) hue-rotate(195deg) brightness(0.88) contrast(1.08) saturate(0.4)';
+    initialIsLightRef.current = isLight;
+    engineRef.current?.setTheme(isLight);
   }, [isLight]);
 
-  const handleZoomIn = () => mapRef.current?.zoomIn();
-  const handleZoomOut = () => mapRef.current?.zoomOut();
-  const handleRecenter = () => {
-    mapRef.current?.setView(SALON_COORDS, DEFAULT_ZOOM, { animate: true });
+  const handleSelectLandmark = (id: MapLandmarkId) => {
+    setSelectedLandmark(id);
+    setIsTopView(false);
+    engineRef.current?.focusLandmark(id);
   };
+
+  const handleToggleView = () => {
+    const next = !isTopView;
+    setIsTopView(next);
+    engineRef.current?.setTopView(next);
+  };
+
+  const handleZoomIn = () => engineRef.current?.zoomBy(0.8);
+  const handleZoomOut = () => engineRef.current?.zoomBy(1.25);
+
+  const handleRecenter = () => {
+    setSelectedLandmark('nitas');
+    setIsTopView(false);
+    engineRef.current?.recenter();
+  };
+
   const handleRetry = () => {
+    setMapStatus('idle');
     setRetryCount((count) => count + 1);
   };
+
+  const hudSurface = isLight
+    ? 'bg-[#FDFBF6]/96 text-[#222420] border-[#394638]/16'
+    : 'bg-[#1A221B]/96 text-[#F7F5EE] border-[#B9A36A]/26';
 
   return (
     <div
       ref={wrapperRef}
-      className="relative w-full h-full min-h-[360px] sm:min-h-[410px] rounded-xl overflow-hidden bg-black/5"
+      className={`relative w-full h-full min-h-[380px] rounded-xl overflow-hidden select-none ${
+        isLight ? 'bg-[#F2F4F7]' : 'bg-[#131A16]'
+      }`}
     >
-      <div ref={containerRef} className="w-full h-full min-h-[360px] sm:min-h-[410px] z-0" />
+      {/* Dedicated empty WebGL mount node — never mixed with React children */}
+      <div
+        ref={canvasMountRef}
+        className="absolute inset-0 z-0 cursor-grab active:cursor-grabbing"
+        aria-label="Interactive 3D neighborhood map of Nita’s Building at Kotecha Chowk, Kailash Nagar, Rajkot"
+      />
 
-      {(mapStatus === 'idle' || mapStatus === 'loading') && (
-        <div className="pointer-events-none absolute inset-0 z-[300] flex items-center justify-center text-xs uppercase tracking-widest opacity-60">
-          Loading interactive map...
+      {/* Initial loading veil before WebGL mounts */}
+      {mapStatus === 'idle' && (
+        <div
+          className={`pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-xs uppercase tracking-[0.18em] ${
+            isLight ? 'text-[#394638]/75' : 'text-[#D9C38C]/80'
+          }`}
+        >
+          <span>Building 3D Kotecha Chowk Map...</span>
         </div>
       )}
 
+      {/* Graceful WebGL fallback */}
       {mapStatus === 'error' && (
         <div
-          className={`absolute inset-0 z-[350] flex flex-col items-center justify-center gap-3 p-6 text-center ${
+          className={`absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 p-6 text-center ${
             isLight ? 'bg-[#F5F2EA] text-[#222420]' : 'bg-[#1D241D] text-[#F7F5EE]'
           }`}
         >
-          <p className="text-sm font-medium opacity-85">
-            Interactive map could not load right now.
+          <MapPin size={22} className="text-[#737B4C]" aria-hidden="true" />
+          <p className="text-sm font-semibold">Nita’s Building · Kotecha Chowk, Rajkot</p>
+          <p className="max-w-xs text-xs opacity-75 leading-relaxed">
+            {BUSINESS_INFO.fullAddress}
           </p>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold tracking-wide bg-[#737B4C] text-white hover:bg-[#394638] transition-colors cursor-pointer"
-          >
-            <RotateCw size={13} aria-hidden="true" />
-            <span>Retry map</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold tracking-wide bg-[#394638] !text-[#F7F5EE] hover:bg-[#2A3429] transition-colors cursor-pointer"
+            >
+              <RotateCw size={13} aria-hidden="true" />
+              <span>Retry 3D Map</span>
+            </button>
+            <a
+              href={BUSINESS_INFO.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold tracking-wide bg-[#737B4C] !text-white hover:bg-[#394638] transition-colors"
+            >
+              <Navigation size={12} aria-hidden="true" />
+              <span>Open in Google Maps</span>
+              <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       )}
 
-      {/* Top-Left Live Location Badge */}
-      <div
-        className={`pointer-events-none absolute top-3.5 left-3.5 z-[400] inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wide backdrop-blur-md border shadow-sm ${
-          isLight
-            ? 'bg-[#FFFFFF]/92 text-[#222420] border-[#394638]/18'
-            : 'bg-[#212A21]/92 text-[#F7F5EE] border-[#A3AC96]/25'
-        }`}
-      >
-        <span className="w-2 h-2 rounded-full bg-[#737B4C] animate-pulse" />
-        <span>Jyoti Nagar · Rajkot</span>
-      </div>
+      {/* Top-Left Static Location Context Pill (No backdrop-blur, no pulsing dots) */}
+      {mapStatus === 'ready' && (
+        <div
+          className={`pointer-events-none absolute top-3 left-3 z-10 max-w-[calc(100%-24px)] sm:max-w-[320px] px-3 py-2 rounded-xl border shadow-sm ${hudSurface}`}
+        >
+          <div className="flex items-center gap-2">
+            <MapPin
+              size={13}
+              className={isLight ? 'shrink-0 text-[#394638]' : 'shrink-0 text-[#C9B174]'}
+              aria-hidden="true"
+            />
+            <span className="truncate text-[11.5px] font-semibold tracking-wide">
+              {activeLandmark.name}
+            </span>
+          </div>
+          <p
+            className={`mt-0.5 pl-[21px] truncate text-[10.5px] ${
+              isLight ? 'text-[#545A4F]' : 'text-[#C8CFC2]'
+            }`}
+          >
+            {activeLandmark.distanceNote}
+          </p>
+        </div>
+      )}
 
-      {/* Bottom-Right Custom Zoom & Recenter Controls */}
-      <div
-        className={`absolute bottom-10 right-3.5 z-[400] flex flex-col gap-1.5 p-1 rounded-xl border backdrop-blur-md shadow-md ${
-          isLight
-            ? 'bg-[#FFFFFF]/92 border-[#394638]/18 text-[#222420]'
-            : 'bg-[#212A21]/92 border-[#A3AC96]/25 text-[#F7F5EE]'
-        }`}
-        role="group"
-        aria-label="Map zoom controls"
-      >
-        <button
-          type="button"
-          onClick={handleZoomIn}
-          disabled={zoomLevel >= 19 || mapStatus !== 'ready'}
-          aria-label="Zoom in map"
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#737B4C]/12 disabled:opacity-35 transition-colors cursor-pointer"
-        >
-          <Plus size={15} />
-        </button>
-        <button
-          type="button"
-          onClick={handleZoomOut}
-          disabled={zoomLevel <= 11 || mapStatus !== 'ready'}
-          aria-label="Zoom out map"
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#737B4C]/12 disabled:opacity-35 transition-colors cursor-pointer"
-        >
-          <Minus size={15} />
-        </button>
-        <div className={`h-px mx-1 ${isLight ? 'bg-[#394638]/12' : 'bg-[#A3AC96]/20'}`} />
-        <button
-          type="button"
-          onClick={handleRecenter}
-          disabled={mapStatus !== 'ready'}
-          aria-label="Recenter map on Nita’s Salon"
-          title="Recenter on Nita’s Salon"
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#737B4C]/12 disabled:opacity-35 transition-colors cursor-pointer"
-        >
-          <LocateFixed size={14} />
-        </button>
-      </div>
+      {/* Consolidated Collapsible Bottom Control Dock — keeps center 3D scene 100% clear */}
+      {mapStatus === 'ready' && (
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[calc(100%-24px)] max-w-[590px] flex flex-col items-center">
+          {/* Collapse / Expand Handle */}
+          <button
+            type="button"
+            onClick={() => setIsDockOpen((open) => !open)}
+            aria-expanded={isDockOpen}
+            aria-label={isDockOpen ? 'Hide map controls' : 'Show map controls'}
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-t-lg border border-b-0 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${hudSurface}`}
+          >
+            {isDockOpen ? (
+              <>
+                <span>Controls</span>
+                <ChevronDown size={11} aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                <span>Map Controls</span>
+                <ChevronUp size={11} aria-hidden="true" />
+              </>
+            )}
+          </button>
 
-      {/* Bottom-Left Quick Directions Pill */}
-      <a
-        href={BUSINESS_INFO.googleMapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`absolute bottom-3.5 left-3.5 z-[400] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-semibold tracking-wide shadow-md transition-transform hover:-translate-y-0.5 ${
-          isLight
-            ? 'bg-[#737B4C] text-[#FFFFFF] hover:bg-[#394638]'
-            : 'bg-[#737B4C] text-[#FFFFFF] border border-[#B9A36A]/35 hover:bg-[#394638]'
-        }`}
-      >
-        <Navigation size={12} aria-hidden="true" />
-        <span>Open in Google Maps</span>
-        <ArrowUpRight size={12} aria-hidden="true" />
-      </a>
+          {isDockOpen && (
+            <div
+              className={`w-full rounded-xl border shadow-md px-2.5 py-2 flex flex-col gap-2 ${hudSurface}`}
+            >
+              {/* Row 1: Rajkot Landmark Focus Chips */}
+              <div
+                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+                role="group"
+                aria-label="Focus neighborhood landmarks"
+              >
+                {LANDMARK_PILLS.map((item) => {
+                  const isActive = selectedLandmark === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectLandmark(item.id)}
+                      className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide transition-colors cursor-pointer ${
+                        isActive
+                          ? isLight
+                            ? 'bg-[#394638] !text-[#F7F5EE]'
+                            : 'bg-[#C9B174] !text-[#181F18]'
+                          : isLight
+                            ? 'bg-[#394638]/8 !text-[#2A3429] hover:bg-[#394638]/16'
+                            : 'bg-[#F7F5EE]/10 !text-[#E4E7DC] hover:bg-[#F7F5EE]/18'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Row 2: Camera Controls + Direct Google Maps Directions */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleToggleView}
+                    aria-label={isTopView ? 'Switch to 3D angled view' : 'Switch to top-down map view'}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                      isLight
+                        ? 'bg-[#394638]/8 text-[#222420] hover:bg-[#394638]/16'
+                        : 'bg-[#F7F5EE]/10 text-[#F7F5EE] hover:bg-[#F7F5EE]/18'
+                    }`}
+                  >
+                    {isTopView ? (
+                      <>
+                        <Compass size={12} aria-hidden="true" />
+                        <span>3D View</span>
+                      </>
+                    ) : (
+                      <>
+                        <Layers size={12} aria-hidden="true" />
+                        <span>Top View</span>
+                      </>
+                    )}
+                  </button>
+
+                  <div
+                    className={`flex items-center rounded-lg border ${
+                      isLight ? 'border-[#394638]/14' : 'border-[#B9A36A]/22'
+                    }`}
+                    role="group"
+                    aria-label="3D map zoom and recenter"
+                  >
+                    <button
+                      type="button"
+                      onClick={handleZoomIn}
+                      aria-label="Zoom in 3D map"
+                      title="Zoom in"
+                      className="w-7 h-7 flex items-center justify-center hover:bg-[#737B4C]/15 transition-colors cursor-pointer"
+                    >
+                      <Plus size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleZoomOut}
+                      aria-label="Zoom out 3D map"
+                      title="Zoom out"
+                      className="w-7 h-7 flex items-center justify-center hover:bg-[#737B4C]/15 transition-colors cursor-pointer"
+                    >
+                      <Minus size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRecenter}
+                      aria-label="Recenter on Nita’s Building"
+                      title="Recenter on Nita’s Building"
+                      className="w-7 h-7 flex items-center justify-center hover:bg-[#737B4C]/15 transition-colors cursor-pointer"
+                    >
+                      <LocateFixed size={13} />
+                    </button>
+                  </div>
+                </div>
+
+                <a
+                  href={BUSINESS_INFO.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold tracking-wide transition-colors ${
+                    isLight
+                      ? 'bg-[#737B4C] !text-[#FFFFFF] hover:bg-[#394638]'
+                      : 'bg-[#737B4C] !text-[#FFFFFF] hover:bg-[#8A945B]'
+                  }`}
+                >
+                  <Navigation size={11} aria-hidden="true" />
+                  <span>Open in Google Maps</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -9,8 +9,8 @@ const row = [
     name: 'Priya Patel',
     handle: 'Verified Rajkot Review',
     avatarColor: '#1a73e8',
-    content: 'Best ladies salon near Crystal Mall, Jyoti Nagar. They take time to understand the layer cut you want.',
-    highlights: ['Jyoti Nagar'],
+    content: 'Best ladies salon near Kotecha Chowk, Kailash Nagar. They take time to understand the layer cut you want.',
+    highlights: ['Kotecha Chowk'],
     rating: 5,
   },
   {

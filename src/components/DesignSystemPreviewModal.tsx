@@ -41,7 +41,7 @@ const PHASE_SUMMARIES = [
     file: 'phase-1-content-plan.md',
     title: 'Content & Website Structure Blueprint',
     highlights: [
-      'Uses verified Nita’s Salon Rajkot details (Jyoti Nagar Main Road, +91 82828 48453, WhatsApp, Instagram) across hair, skincare, nails, and bridal services.',
+      'Uses verified Nita’s Salon Rajkot details (Nita’s Building, Kotecha Cir, Kailash Nagar, +91 82828 48453, WhatsApp, Instagram) across hair, skincare, nails, and bridal services.',
       'Defines single-page reading order and faithful client review excerpts across Google, Justdial & Magicpin.',
       'Routes rate confirmations directly to WhatsApp and salon phone while preserving transparent consultation guidance.',
     ],

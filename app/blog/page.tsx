@@ -16,6 +16,6 @@ export default function BlogPage() {
   return <>
     <section className="journal-intro"><span className="journal-eyebrow">The Nita’s Salon journal</span><h1>Salon guides for <em>Rajkot.</em></h1><p>Find the right salon for your next appointment and explore hair colour, layered cuts, facials, bridal makeup and nail art.</p></section>
     <section className="journal-grid" aria-label="Latest articles">{BLOG_POSTS.map((post) => <BlogCard key={post.slug} post={post} />)}</section>
-    <section className="journal-cta"><span className="journal-eyebrow">From inspiration to your next look</span><h2>Find your glow. Take a seat.</h2><p>Bring your ideas to Nita’s Salon, Jyoti Nagar Main Road, Behind Crystal Mall, Rajkot.</p><a href="/#contact" className="journal-button">Plan your visit ↗</a></section>
+    <section className="journal-cta"><span className="journal-eyebrow">From inspiration to your next look</span><h2>Find your glow. Take a seat.</h2><p>Bring your ideas to Nita’s Salon, Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot 360007.</p><a href="/#contact" className="journal-button">Plan your visit ↗</a></section>
   </>;
 }

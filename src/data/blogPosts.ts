@@ -14,7 +14,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'best-ladies-salon-in-rajkot-jyoti-nagar',
     title: 'How to Choose the Best Ladies Salon for You in Rajkot',
-    description: 'Compare ladies salons in Rajkot using a practical checklist for consultations, portfolios, quotes and booking. Find Nita’s Salon near Crystal Mall.',
+    description: 'Compare ladies salons in Rajkot using a practical checklist for consultations, portfolios, quotes and booking. Find Nita’s Salon near Kotecha Chowk, Kailash Nagar.',
     category: 'Salon Guide',
     publishedAt: '2026-11-13',
     image: '/assets/gallery/feather-layers-blowout.jpg',
@@ -39,7 +39,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         id: 'visit-nitas',
         heading: 'Plan a visit to Nita’s Salon',
-        paragraphs: ['Nita’s Salon is a ladies hair, skin and bridal studio on Jyoti Nagar Main Road, behind Crystal Mall in Rajkot. When you enquire, send your preferred service, date and one reference photo. Ask for the estimated appointment time and what to bring.'],
+        paragraphs: ['Nita’s Salon is a ladies hair, skin and bridal studio at Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot, Gujarat 360007. When you enquire, send your preferred service, date and one reference photo. Ask for the estimated appointment time and what to bring.'],
       },
     ],
   },
