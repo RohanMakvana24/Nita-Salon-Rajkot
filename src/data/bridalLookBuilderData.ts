@@ -17,14 +17,6 @@ export interface BridalLookItem {
   price: number;
   thumb: string;
   thumbPosition: string;
-  stageImage: string;
-  /** Subtle tonal grade applied to the standing bride when this piece is active */
-  grade: {
-    brightness: number;
-    contrast: number;
-    saturate: number;
-    warmth: number; // subtle sepia/golden shift 0..0.12
-  };
   tags: string[];
 }
 
@@ -59,28 +51,23 @@ export const SLOT_META: Record<
   {
     label: string;
     shortLabel: string;
-    sweepRange: [number, number];
   }
 > = {
   makeup: {
     label: 'Bridal Makeup',
     shortLabel: 'Makeup',
-    sweepRange: [0.04, 0.34],
   },
   hair: {
     label: 'Hairstyle',
     shortLabel: 'Hairstyle',
-    sweepRange: [0.01, 0.38],
   },
   draping: {
     label: 'Draping & Veil',
     shortLabel: 'Draping',
-    sweepRange: [0.24, 0.94],
   },
   nails: {
     label: 'Nails & Prep',
     shortLabel: 'Nails',
-    sweepRange: [0.36, 0.86],
   },
 };
 
@@ -125,10 +112,8 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     name: 'HD Airbrush Bridal Base',
     detail: '16-hr sweatproof kundan gold shimmer & crimson satin lip',
     price: 14500,
-    thumb: '/assets/bridals/royal-maroon-bridal.webp',
-    thumbPosition: '50% 8%',
-    stageImage: '/assets/bridals/royal-maroon-bridal.webp',
-    grade: { brightness: 1.0, contrast: 1.02, saturate: 1.03, warmth: 0.02 },
+    thumb: '/assets/bridals/try-on/m1-thumb.webp',
+    thumbPosition: '50% 50%',
     tags: ['heritage', 'luminous'],
   },
   {
@@ -139,10 +124,8 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     name: 'Velvet Reception HD Glam',
     detail: 'Smoky bronze eye sculpt & velvet rosewood finish',
     price: 12500,
-    thumb: '/assets/gallery/emerald-velvet-reception.webp',
-    thumbPosition: '50% 18%',
-    stageImage: '/assets/bridals/reception-couture-blowout.webp',
-    grade: { brightness: 0.99, contrast: 1.06, saturate: 1.04, warmth: 0.0 },
+    thumb: '/assets/bridals/try-on/m2-thumb.webp',
+    thumbPosition: '50% 50%',
     tags: ['editorial', 'glam'],
   },
   {
@@ -153,10 +136,8 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     name: 'Caramel Bronze Sangeet Glam',
     detail: 'Sunlit champagne highlighter & diffused kajal wing',
     price: 9800,
-    thumb: '/assets/bridals/sangeet-caramel-glam.webp',
-    thumbPosition: '50% 9%',
-    stageImage: '/assets/bridals/sangeet-caramel-glam.webp',
-    grade: { brightness: 1.02, contrast: 1.04, saturate: 1.08, warmth: 0.05 },
+    thumb: '/assets/bridals/try-on/m3-thumb.webp',
+    thumbPosition: '50% 50%',
     tags: ['glam', 'warm'],
   },
   {
@@ -167,10 +148,8 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     name: 'Glass-Skin Dewy Botanical',
     detail: 'Sunlit sheer blush & waterproof floral radiance',
     price: 7500,
-    thumb: '/assets/gallery/hydra-glow-glass-skin.webp',
-    thumbPosition: '50% 24%',
-    stageImage: '/assets/bridals/haldi-dewy-glow.webp',
-    grade: { brightness: 1.04, contrast: 0.99, saturate: 1.05, warmth: 0.03 },
+    thumb: '/assets/bridals/try-on/m4-thumb.webp',
+    thumbPosition: '50% 50%',
     tags: ['soft', 'luminous'],
   },
 
@@ -185,8 +164,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 3800,
     thumb: '/assets/gallery/mogra-gajra-bridal-bun.webp',
     thumbPosition: '50% 22%',
-    stageImage: '/assets/bridals/royal-maroon-bridal.webp',
-    grade: { brightness: 1.0, contrast: 1.01, saturate: 1.02, warmth: 0.01 },
     tags: ['heritage', 'luminous'],
   },
   {
@@ -199,8 +176,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 4200,
     thumb: '/assets/gallery/curtain-bangs-soft-waves.webp',
     thumbPosition: '50% 20%',
-    stageImage: '/assets/bridals/reception-couture-blowout.webp',
-    grade: { brightness: 1.01, contrast: 1.04, saturate: 1.0, warmth: 0.0 },
     tags: ['editorial', 'glam'],
   },
   {
@@ -213,8 +188,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 3600,
     thumb: '/assets/gallery/caramel-balayage-waves.webp',
     thumbPosition: '50% 24%',
-    stageImage: '/assets/bridals/sangeet-caramel-glam.webp',
-    grade: { brightness: 1.02, contrast: 1.02, saturate: 1.06, warmth: 0.04 },
     tags: ['glam', 'warm'],
   },
   {
@@ -227,8 +200,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 2900,
     thumb: '/assets/gallery/feather-layers-blowout.webp',
     thumbPosition: '50% 22%',
-    stageImage: '/assets/bridals/haldi-dewy-glow.webp',
-    grade: { brightness: 1.03, contrast: 1.0, saturate: 1.03, warmth: 0.02 },
     tags: ['soft', 'luminous'],
   },
 
@@ -243,8 +214,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 2600,
     thumb: '/assets/bridals/royal-maroon-bridal.webp',
     thumbPosition: '50% 42%',
-    stageImage: '/assets/bridals/royal-maroon-bridal.webp',
-    grade: { brightness: 1.0, contrast: 1.03, saturate: 1.04, warmth: 0.02 },
     tags: ['heritage', 'luminous'],
   },
   {
@@ -257,8 +226,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 2200,
     thumb: '/assets/bridals/reception-couture-blowout.webp',
     thumbPosition: '50% 44%',
-    stageImage: '/assets/bridals/reception-couture-blowout.webp',
-    grade: { brightness: 0.99, contrast: 1.05, saturate: 1.02, warmth: 0.0 },
     tags: ['editorial', 'glam'],
   },
   {
@@ -271,8 +238,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 1900,
     thumb: '/assets/bridals/sangeet-caramel-glam.webp',
     thumbPosition: '50% 42%',
-    stageImage: '/assets/bridals/sangeet-caramel-glam.webp',
-    grade: { brightness: 1.01, contrast: 1.03, saturate: 1.06, warmth: 0.03 },
     tags: ['glam', 'warm'],
   },
   {
@@ -285,8 +250,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 1500,
     thumb: '/assets/bridals/engagement-sculpt.webp',
     thumbPosition: '50% 42%',
-    stageImage: '/assets/bridals/engagement-sculpt.webp',
-    grade: { brightness: 1.03, contrast: 0.99, saturate: 1.02, warmth: 0.01 },
     tags: ['soft', 'luminous'],
   },
 
@@ -301,8 +264,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 2400,
     thumb: '/assets/gallery/french-pearl-nails.webp',
     thumbPosition: '50% 50%',
-    stageImage: '/assets/bridals/royal-maroon-bridal.webp',
-    grade: { brightness: 1.01, contrast: 1.01, saturate: 1.01, warmth: 0.01 },
     tags: ['heritage', 'luminous'],
   },
   {
@@ -315,8 +276,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 2600,
     thumb: '/assets/gallery/rose-chrome-nail-couture.webp',
     thumbPosition: '50% 50%',
-    stageImage: '/assets/bridals/engagement-sculpt.webp',
-    grade: { brightness: 1.0, contrast: 1.03, saturate: 1.03, warmth: 0.0 },
     tags: ['editorial', 'glam'],
   },
   {
@@ -329,8 +288,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 3500,
     thumb: '/assets/gallery/gold-radiance-facial.webp',
     thumbPosition: '50% 40%',
-    stageImage: '/assets/bridals/mehndi-nail-couture.webp',
-    grade: { brightness: 1.03, contrast: 1.02, saturate: 1.06, warmth: 0.04 },
     tags: ['glam', 'warm'],
   },
   {
@@ -343,8 +300,6 @@ export const BRIDAL_CATALOG_ITEMS: BridalLookItem[] = [
     price: 2200,
     thumb: '/assets/gallery/pastel-blush-bridal.webp',
     thumbPosition: '50% 30%',
-    stageImage: '/assets/bridals/mehndi-nail-couture.webp',
-    grade: { brightness: 1.03, contrast: 0.99, saturate: 1.02, warmth: 0.02 },
     tags: ['soft', 'luminous'],
   },
 ];
@@ -361,10 +316,10 @@ export const ITEMS_BY_SLOT: Record<BridalSlotKey, BridalLookItem[]> = {
 };
 
 export const INITIAL_BRIDAL_LOOK: BridalLookSelection = {
-  makeup: 'm1',
-  hair: 'h1',
-  draping: 'd1',
-  nails: 'n1',
+  makeup: '',
+  hair: '',
+  draping: '',
+  nails: '',
 };
 
 export const STYLIST_CURATED_LOOKS: CuratedStylistLook[] = [
@@ -446,53 +401,17 @@ export function computeBridalHarmonyScores(look: BridalLookSelection): HarmonyMe
  * Resolves the standing bride image and subtle combined photographic grade
  * so every single change (makeup, hair, draping, nails) visibly updates the stage.
  */
-export function resolveStageVisual(
-  look: BridalLookSelection,
-  lastChangedSlot: BridalSlotKey
-): {
-  image: string;
-  filterCss: string;
-  activeBadge: string;
-} {
-  const activeItem = ITEM_BY_KEY[look[lastChangedSlot]] ?? ITEM_BY_KEY[look.makeup];
-  const makeupItem = ITEM_BY_KEY[look.makeup];
-  const hairItem = ITEM_BY_KEY[look.hair];
-  const drapeItem = ITEM_BY_KEY[look.draping];
-  const nailItem = ITEM_BY_KEY[look.nails];
-
-  // Primary silhouette comes from the most recently changed piece if it defines a distinct bride cutout,
-  // falling back gracefully to makeup/draping silhouette.
-  const image = activeItem?.stageImage || makeupItem?.stageImage || '/assets/bridals/royal-maroon-bridal.webp';
-
-  const grades = [makeupItem, hairItem, drapeItem, nailItem]
-    .filter(Boolean)
-    .map((item) => item.grade);
-
-  const avg = (fn: (g: BridalLookItem['grade']) => number) =>
-    grades.reduce((acc, g) => acc + fn(g), 0) / Math.max(1, grades.length);
-
-  const brightness = avg((g) => g.brightness).toFixed(3);
-  const contrast = avg((g) => g.contrast).toFixed(3);
-  const saturate = avg((g) => g.saturate).toFixed(3);
-  const warmth = avg((g) => g.warmth).toFixed(3);
-
-  return {
-    image,
-    filterCss: `brightness(${brightness}) contrast(${contrast}) saturate(${saturate}) sepia(${warmth})`,
-    activeBadge: `${SLOT_META[lastChangedSlot].shortLabel} · ${activeItem.name}`,
-  };
-}
-
 export function buildDynamicBridalWhatsAppUrl(
   look: BridalLookSelection,
   savedKeys: string[],
   brideProfileNote?: string
 ): string {
-  const makeup = ITEM_BY_KEY[look.makeup];
-  const hair = ITEM_BY_KEY[look.hair];
-  const draping = ITEM_BY_KEY[look.draping];
-  const nails = ITEM_BY_KEY[look.nails];
-  const total = [makeup, hair, draping, nails].reduce((sum, i) => sum + (i?.price ?? 0), 0);
+  const items = SLOT_ORDER.flatMap((slot) => {
+    const item = ITEM_BY_KEY[look[slot]];
+    return item ? [item] : [];
+  });
+  if (items.length === 0) return '';
+  const total = items.reduce((sum, item) => sum + item.price, 0);
 
   const savedNames = savedKeys
     .map((k) => ITEM_BY_KEY[k]?.name)
@@ -501,10 +420,7 @@ export function buildDynamicBridalWhatsAppUrl(
   const lines = [
     "*NITA'S BRIDAL ATELIER — CUSTOM LOOK BOOKING*",
     '━━━━━━━━━━━━━━━━━━━━━━',
-    `• Bridal Makeup: ${makeup.name} (${formatINR(makeup.price)})`,
-    `• Hairstyle: ${hair.name} (${formatINR(hair.price)})`,
-    `• Draping & Veil: ${draping.name} (${formatINR(draping.price)})`,
-    `• Nails & Skin Prep: ${nails.name} (${formatINR(nails.price)})`,
+    ...items.map((item) => `• ${SLOT_META[item.slot].label}: ${item.name} (${formatINR(item.price)})`),
     brideProfileNote ? `• Bride Profile: ${brideProfileNote}` : '',
     savedNames.length > 0 ? `• Saved Wishlist: ${savedNames.join(', ')}` : '',
     '━━━━━━━━━━━━━━━━━━━━━━',

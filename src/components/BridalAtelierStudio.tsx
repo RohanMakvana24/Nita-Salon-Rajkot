@@ -19,7 +19,6 @@ import {
   STYLIST_CURATED_LOOKS,
   buildDynamicBridalWhatsAppUrl,
   computeBridalHarmonyScores,
-  resolveStageVisual,
 } from '../data/bridalLookBuilderData';
 import { BridalCatalogPanel } from './bridal-atelier/BridalCatalogPanel';
 import { BridalTryOnStage } from './bridal-atelier/BridalTryOnStage';
@@ -96,12 +95,6 @@ export function BridalAtelierStudio() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [lastChangedSlot, setLastChangedSlot] = useState<BridalSlotKey>('makeup');
   const [changePulseKey, setChangePulseKey] = useState(0);
-  const [sweepTrigger, setSweepTrigger] = useState<{
-    id: number;
-    slot: BridalSlotKey;
-    fullSweep?: boolean;
-  }>({ id: 0, slot: 'makeup' });
-
   // Catalog filters & wishlist
   const [activeTab, setActiveTab] = useState<BridalCatalogTab>('all');
   const [activeCeremony, setActiveCeremony] = useState<BridalCeremonyId | null>(null);
@@ -122,7 +115,6 @@ export function BridalAtelierStudio() {
 
   // Stylist rotation & staggered swap timers
   const stylistIndexRef = useRef(0);
-  const stylistTimersRef = useRef<number[]>([]);
 
   // Element refs for flying thumbnail animations
   const stripSlotRefs = useRef<Partial<Record<BridalSlotKey, HTMLButtonElement | null>>>({});
@@ -153,31 +145,23 @@ export function BridalAtelierStudio() {
     }, 1850);
   }, []);
 
-  const clearStylistTimers = useCallback(() => {
-    stylistTimersRef.current.forEach((id) => window.clearTimeout(id));
-    stylistTimersRef.current = [];
-  }, []);
-
   useEffect(() => {
     return () => {
-      clearStylistTimers();
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
     };
-  }, [clearStylistTimers]);
+  }, []);
 
-  // Derived totals, harmony scores, stage visual, and WhatsApp URL
+  // Derived totals, harmony scores, and WhatsApp URL
   const totalPrice = useMemo(
     () => SLOT_ORDER.reduce((sum, s) => sum + (ITEM_BY_KEY[look[s]]?.price ?? 0), 0),
     [look]
   );
 
-  const harmonyScores = useMemo(() => computeBridalHarmonyScores(look), [look]);
-
-  const stageVisual = useMemo(
-    () => resolveStageVisual(look, lastChangedSlot),
-    [look, lastChangedSlot]
+  const harmonyScores = useMemo(
+    () => SLOT_ORDER.every((slot) => look[slot]) ? computeBridalHarmonyScores(look) : [],
+    [look]
   );
 
   const whatsappUrl = useMemo(
@@ -192,54 +176,25 @@ export function BridalAtelierStudio() {
 
   // Wear a single bridal item (makeup, hair, draping, or nails)
   const applySingleItem = useCallback(
-    (
-      item: BridalLookItem,
-      options?: {
-        sourceEl?: HTMLElement | null;
-        silentToast?: boolean;
-        skipHistory?: boolean;
-        fullSweep?: boolean;
-      }
-    ) => {
-      setLook((prev) => {
-        if (prev[item.slot] === item.key) return prev;
-        if (!options?.skipHistory) {
-          setHistory((h) => [...h.slice(-19), { look: prev, changedSlot: item.slot }]);
-        }
-        return { ...prev, [item.slot]: item.key };
-      });
-
+    (item: BridalLookItem, sourceEl?: HTMLElement | null) => {
+      if (look[item.slot] === item.key) return;
+      setHistory((entries) => [...entries.slice(-19), { look, changedSlot: item.slot }]);
+      setLook({ ...look, [item.slot]: item.key });
       setLastChangedSlot(item.slot);
       setChangePulseKey((k) => k + 1);
-      setSweepTrigger((prev) => ({
-        id: prev.id + 1,
-        slot: item.slot,
-        fullSweep: options?.fullSweep,
-      }));
       setBookedReady(false);
 
-      if (options?.sourceEl) {
-        flyThumbnail(item.thumb, options.sourceEl, stripSlotRefs.current[item.slot] ?? null);
+      if (sourceEl) {
+        flyThumbnail(item.thumb, sourceEl, stripSlotRefs.current[item.slot] ?? null);
       }
 
-      if (!options?.silentToast) {
-        showToast(`Trying on · ${item.name}`);
-      }
+      showToast(`Trying on · ${item.name}`);
     },
-    [showToast]
-  );
-
-  const handleWearItem = useCallback(
-    (item: BridalLookItem, sourceEl: HTMLElement | null) => {
-      clearStylistTimers();
-      applySingleItem(item, { sourceEl });
-    },
-    [applySingleItem, clearStylistTimers]
+    [look, showToast]
   );
 
   const handleCycleSlot = useCallback(
     (slot: BridalSlotKey, syncCatalogFilter = false) => {
-      clearStylistTimers();
       const slotItems = ITEMS_BY_SLOT[slot];
       const currentKey = look[slot];
       const idx = slotItems.findIndex((i) => i.key === currentKey);
@@ -253,70 +208,49 @@ export function BridalAtelierStudio() {
 
       applySingleItem(nextItem);
     },
-    [applySingleItem, clearStylistTimers, look]
+    [applySingleItem, look]
   );
 
   const handleUndo = useCallback(() => {
-    clearStylistTimers();
     if (history.length === 0) return;
     const prevEntry = history[history.length - 1];
     setHistory((h) => h.slice(0, -1));
     setLook(prevEntry.look);
     setLastChangedSlot(prevEntry.changedSlot);
     setChangePulseKey((k) => k + 1);
-    setSweepTrigger((prev) => ({
-      id: prev.id + 1,
-      slot: prevEntry.changedSlot,
-      fullSweep: true,
-    }));
     setBookedReady(false);
     showToast(`Restored · ${SLOT_META[prevEntry.changedSlot].shortLabel}`);
-  }, [clearStylistTimers, history, showToast]);
+  }, [history, showToast]);
 
-  // Staggered 520ms multi-slot transformation (AI Bridal Stylist or Full Ceremony Preset)
-  const applyStaggeredLook = useCallback(
+  // Apply each preset as one look so the preview and booking update together.
+  const applyPresetLook = useCallback(
     (targetSelection: BridalLookSelection, toastLabel: string) => {
-      clearStylistTimers();
       setHistory((h) => [...h.slice(-19), { look, changedSlot: 'makeup' }]);
       showToast(toastLabel);
 
-      const slotsToUpdate = SLOT_ORDER.filter((s) => targetSelection[s] !== look[s]);
-      const sequence = slotsToUpdate.length > 0 ? slotsToUpdate : SLOT_ORDER;
-
-      sequence.forEach((slot, idx) => {
-        const timerId = window.setTimeout(() => {
-          const item = ITEM_BY_KEY[targetSelection[slot]];
-          if (!item) return;
-          setLook((prev) => ({ ...prev, [slot]: item.key }));
-          setLastChangedSlot(slot);
-          setChangePulseKey((k) => k + 1);
-          setSweepTrigger((prev) => ({
-            id: prev.id + 1,
-            slot,
-            fullSweep: idx === 0,
-          }));
-          setBookedReady(false);
-        }, idx * 520);
-        stylistTimersRef.current.push(timerId);
-      });
+      setLook(targetSelection);
+      setActiveTab('all');
+      setLastChangedSlot('makeup');
+      setChangePulseKey((key) => key + 1);
+      setBookedReady(false);
     },
-    [clearStylistTimers, look, showToast]
+    [look, showToast]
   );
 
   const handleRunStylist = useCallback(() => {
     const nextIdx = (stylistIndexRef.current + 1) % STYLIST_CURATED_LOOKS.length;
     stylistIndexRef.current = nextIdx;
     const curated = STYLIST_CURATED_LOOKS[nextIdx];
-    applyStaggeredLook(curated.selection, `Bridal Stylist · ${curated.name}`);
-  }, [applyStaggeredLook]);
+    applyPresetLook(curated.selection, `Bridal Stylist · ${curated.name}`);
+  }, [applyPresetLook]);
 
   const handleApplyCeremonyFullLook = useCallback(
     (ceremonyId: BridalCeremonyId) => {
       const tile = CEREMONY_TILES.find((c) => c.id === ceremonyId);
       if (!tile) return;
-      applyStaggeredLook(tile.preset, `Ceremony Look · ${tile.name}`);
+      applyPresetLook(tile.preset, `Ceremony Look · ${tile.name}`);
     },
-    [applyStaggeredLook]
+    [applyPresetLook]
   );
 
   const handleToggleCeremony = useCallback((ceremonyId: BridalCeremonyId) => {
@@ -366,9 +300,10 @@ export function BridalAtelierStudio() {
       });
 
       setBookSweepKey((k) => k + 1);
-      setBookBadgeCount(4);
+      const count = SLOT_ORDER.filter((slot) => look[slot]).length;
+      setBookBadgeCount(count);
       setBookedReady(true);
-      showToast(`4 bridal services ready · ${formatINR(totalPrice)}`);
+      showToast(`${count} bridal ${count === 1 ? 'service' : 'services'} ready · ${formatINR(totalPrice)}`);
     },
     [look, showToast, totalPrice]
   );
@@ -393,32 +328,31 @@ export function BridalAtelierStudio() {
         </div>
       )}
 
-      {/* Section Header — Aligned with Joie Salon's signature editorial rhythm */}
-      <div className="site-container mb-8 lg:mb-10">
-        <div className="mb-3 inline-flex items-center gap-2.5">
-          <span className={`h-[1px] w-7 ${isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'}`} />
-          <p
-            className={`font-mono text-xs uppercase tracking-[0.26em] ${
-              isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
-            }`}
-          >
-            NITA&apos;S BRIDAL ATELIER · BUILD YOUR LOOK
-          </p>
-        </div>
-        <BlurRevealHeading
-          id="bridals-heading"
-          className={`font-display text-4xl uppercase leading-none tracking-[-0.01em] sm:text-5xl md:text-[3.5rem] ${
-            isLight ? 'text-[#222420]' : 'text-[#F7F5EE]'
-          }`}
-          segments={[
-            { text: 'BRIDAL' },
-            { text: 'ATELIER', className: isLight ? 'text-[#737B4C]' : 'text-[#B9A36A]' },
-          ]}
-        />
-      </div>
-
-      {/* 3-Column Maison Edit Try-On Studio Workspace */}
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
+        <div className="mb-8 lg:mb-10">
+          <div className="mb-3 inline-flex items-center gap-2.5">
+            <span className={`h-[1px] w-7 ${isLight ? 'bg-[#79543C]' : 'bg-[#B9A36A]'}`} />
+            <p
+              className={`font-mono text-xs uppercase tracking-[0.26em] ${
+                isLight ? 'text-[#79543C]' : 'text-[#B9A36A]'
+              }`}
+            >
+              NITA&apos;S BRIDAL ATELIER · BUILD YOUR LOOK
+            </p>
+          </div>
+          <BlurRevealHeading
+            id="bridals-heading"
+            className={`font-display text-4xl uppercase leading-none tracking-[-0.01em] sm:text-5xl md:text-[3.5rem] ${
+              isLight ? 'text-[#222420]' : 'text-[#F7F5EE]'
+            }`}
+            segments={[
+              { text: 'BRIDAL' },
+              { text: 'ATELIER', className: isLight ? 'text-[#737B4C]' : 'text-[#B9A36A]' },
+            ]}
+          />
+        </div>
+
+        {/* 3-Column Maison Edit Try-On Studio Workspace */}
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,357fr)_minmax(0,500fr)_minmax(0,292fr)] lg:gap-4">
           {/* LEFT COLUMN (Mobile order 3): Bridal Catalog Panel */}
           <div className="order-3 lg:order-1">
@@ -436,7 +370,7 @@ export function BridalAtelierStudio() {
               onApplyCeremonyFullLook={handleApplyCeremonyFullLook}
               onChangeSearch={setSearchQuery}
               onToggleSaved={handleToggleSaved}
-              onWearItem={handleWearItem}
+              onWearItem={applySingleItem}
               onResetAllFilters={handleResetAllFilters}
               onToggleSavedOnly={setSavedOnly}
               onRunStylist={handleRunStylist}
@@ -449,8 +383,6 @@ export function BridalAtelierStudio() {
             <BridalTryOnStage
               isLight={isLight}
               look={look}
-              visual={stageVisual}
-              sweepTrigger={sweepTrigger}
               activeCategoryFilter={activeTab}
               canUndo={history.length > 0}
               hoveredSlot={hoveredSlot}
@@ -461,6 +393,7 @@ export function BridalAtelierStudio() {
               onUndo={handleUndo}
               onBrideProfileClick={handleBrideProfileClick}
               onCycleSlot={handleCycleSlot}
+              onChooseCategory={setActiveTab}
               onRunStylist={handleRunStylist}
               onHoverSlot={setHoveredSlot}
               registerStripSlotRef={registerStripSlotRef}
@@ -483,7 +416,7 @@ export function BridalAtelierStudio() {
               whatsappUrl={whatsappUrl}
               onHoverSlot={setHoveredSlot}
               onClickLookRow={(slot) => handleCycleSlot(slot, true)}
-              onSelectRecommendation={(item, sourceEl) => handleWearItem(item, sourceEl)}
+              onSelectRecommendation={applySingleItem}
               onBookLookClick={handleBookLookClick}
               registerLookRowThumbRef={registerLookRowThumbRef}
             />

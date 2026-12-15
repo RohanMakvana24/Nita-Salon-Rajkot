@@ -230,13 +230,15 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
                         : 'border-[#334033] bg-[#181F18]'
                   }`}
                 >
-                  <img
-                    key={justChanged ? `${item.key}-${changePulseKey}` : item.key}
-                    src={item.thumb}
-                    alt={item.name}
-                    style={{ objectPosition: item.thumbPosition }}
-                    className={`h-full w-full object-cover ${justChanged ? 'bridal-row-swapin' : ''}`}
-                  />
+                  {item && (
+                    <img
+                      key={justChanged ? `${item.key}-${changePulseKey}` : item.key}
+                      src={item.thumb}
+                      alt={item.name}
+                      style={{ objectPosition: item.thumbPosition }}
+                      className={`h-full w-full object-cover ${justChanged ? 'bridal-row-swapin' : ''}`}
+                    />
+                  )}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -245,21 +247,21 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
                       isLight ? 'text-[#9b9892]' : 'text-[#8C9588]'
                     }`}
                   >
-                    {SLOT_META[slot].shortLabel} · {item.ceremonyLabel}
+                    {SLOT_META[slot].shortLabel} {item && `· ${item.ceremonyLabel}`}
                   </p>
                   <p
                     className={`truncate text-[12px] font-medium ${
                       isLight ? 'text-[#151515]' : 'text-[#F7F5EE]'
                     }`}
                   >
-                    {item.name}
+                    {item?.name ?? 'Choose a style'}
                   </p>
                   <p
                     className={`text-[11px] font-medium tabular-nums ${
                       isLight ? 'text-[#5e5c58]' : 'text-[#B9A36A]'
                     }`}
                   >
-                    {formatINR(item.price)}
+                    {item && formatINR(item.price)}
                   </p>
                 </div>
 
@@ -274,29 +276,31 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
         </div>
 
         {/* STYLE & FIT / BRIDAL HARMONY */}
-        <div
-          className={`border-t pt-3 ${
-            isLight ? 'border-[#e4e1dc]' : 'border-[#313E31]'
-          }`}
-        >
-          <p
-            className={`mb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] ${
-              isLight ? 'text-[#9b9892]' : 'text-[#8C9588]'
+        {harmonyScores.length > 0 && (
+          <div
+            className={`border-t pt-3 ${
+              isLight ? 'border-[#e4e1dc]' : 'border-[#313E31]'
             }`}
           >
-            STYLE & FIT
-          </p>
-          <div className="space-y-0.5">
-            {harmonyScores.map((metric, idx) => (
-              <HarmonyScoreRow
-                key={metric.id}
-                metric={metric}
-                isLight={isLight}
-                delayMs={idx * 140}
-              />
-            ))}
+            <p
+              className={`mb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                isLight ? 'text-[#9b9892]' : 'text-[#8C9588]'
+              }`}
+            >
+              STYLE & FIT
+            </p>
+            <div className="space-y-0.5">
+              {harmonyScores.map((metric, idx) => (
+                <HarmonyScoreRow
+                  key={metric.id}
+                  metric={metric}
+                  isLight={isLight}
+                  delayMs={idx * 140}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* PRIMARY CTA: Book This Look (+ direct WhatsApp confirmation action) */}
         <div className="mt-3.5 space-y-2">
@@ -304,7 +308,8 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
             ref={ctaBtnRef}
             type="button"
             onClick={() => onBookLookClick(ctaBtnRef.current)}
-            className={`relative flex h-[42px] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[9px] text-[12px] font-medium tracking-[0.02em] transition-colors ${
+            disabled={!whatsappUrl}
+            className={`relative disabled:cursor-default disabled:opacity-50 flex h-[42px] w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[9px] text-[12px] font-medium tracking-[0.02em] transition-colors ${
               isLight
                 ? 'bg-[#2b2b2b] text-white hover:bg-[#151515]'
                 : 'bg-[#B9A36A] text-[#181F18] hover:bg-[#cbb77e]'
@@ -321,7 +326,7 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
               {bookedReady ? 'Look Added · Ready to Book' : 'Book the Look'}
             </span>
             <ExternalLink className="relative z-10 h-3.5 w-3.5" />
-            {bookBadgeCount > 0 && (
+            {bookedReady && bookBadgeCount > 0 && (
               <span
                 className={`relative z-10 ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold ${
                   isLight
@@ -335,23 +340,25 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
           </button>
 
           {/* Direct WhatsApp Booking Link (safe anchor, zero window.open) */}
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`flex h-[36px] w-full items-center justify-center gap-1.5 rounded-[9px] border text-[11px] font-semibold tracking-[0.03em] transition-colors ${
-              bookedReady
-                ? isLight
-                  ? 'border-[#737B4C] bg-[#737B4C] text-white hover:bg-[#5E653D]'
-                  : 'border-[#737B4C] bg-[#737B4C] text-white hover:bg-[#5E653D]'
-                : isLight
-                  ? 'border-[#e4e1dc] bg-white text-[#151515] hover:border-[#151515]'
-                  : 'border-[#384638] bg-[#181F18] text-[#F7F5EE] hover:border-[#B9A36A]'
-            }`}
-          >
-            <span>Confirm on WhatsApp</span>
-            <span className="tabular-nums opacity-85">· {formatINR(totalPrice)}</span>
-          </a>
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex h-[36px] w-full items-center justify-center gap-1.5 rounded-[9px] border text-[11px] font-semibold tracking-[0.03em] transition-colors ${
+                bookedReady
+                  ? isLight
+                    ? 'border-[#737B4C] bg-[#737B4C] text-white hover:bg-[#5E653D]'
+                    : 'border-[#737B4C] bg-[#737B4C] text-white hover:bg-[#5E653D]'
+                  : isLight
+                    ? 'border-[#e4e1dc] bg-white text-[#151515] hover:border-[#151515]'
+                    : 'border-[#384638] bg-[#181F18] text-[#F7F5EE] hover:border-[#B9A36A]'
+              }`}
+            >
+              <span>Confirm on WhatsApp</span>
+              <span className="tabular-nums opacity-85">· {formatINR(totalPrice)}</span>
+            </a>
+          )}
         </div>
       </div>
 

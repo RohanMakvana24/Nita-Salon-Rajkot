@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   AR_BRIDAL_SUITE_BACKDROP,
+  BridalCatalogTab,
   BridalLookSelection,
   BridalSlotKey,
   ITEM_BY_KEY,
@@ -19,22 +20,11 @@ import {
   SLOT_ORDER,
 } from '../../data/bridalLookBuilderData';
 
-export interface StageVisualSnapshot {
-  image: string;
-  filterCss: string;
-  activeBadge: string;
-}
-
 interface BridalTryOnStageProps {
   isLight: boolean;
   look: BridalLookSelection;
-  visual: StageVisualSnapshot;
-  sweepTrigger: {
-    id: number;
-    slot: BridalSlotKey;
-    fullSweep?: boolean;
-  };
-  activeCategoryFilter: string;
+  activeCategoryFilter: BridalCatalogTab;
+  onChooseCategory: (tab: BridalCatalogTab) => void;
   canUndo: boolean;
   hoveredSlot: BridalSlotKey | null;
   lastChangedSlot: BridalSlotKey | null;
@@ -56,16 +46,43 @@ const RAIL_SLOT_ICONS: Record<BridalSlotKey, React.ComponentType<{ className?: s
   nails: Gem,
 };
 
-function easeInOutQuad(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const POLISH_COLORS: Record<string, string> = {
+  n1: '#f9dfd6',
+  n2: '#b66882',
+  n3: '#dbac61',
+  n4: '#e6a3ad',
+};
+
+// Coordinates are registered to the master image (1024 by 1536).
+const FINGERNAILS = [
+  [470, 739, -32], [489, 740, -24], [501, 735, -18], [507, 727, -13],
+  [516, 736, 21], [529, 740, 26], [543, 736, 33],
+];
+
+function NailColor({ styleKey }: { styleKey: string }) {
+  return (
+    <div data-preview-layer="nails" aria-hidden="true" className="absolute inset-0">
+      {FINGERNAILS.map(([x, y, angle]) => (
+        <span
+          key={x}
+          className="absolute h-[0.6%] w-[0.65%] rounded-[45%] bg-gradient-to-br from-white/40 to-transparent shadow-[inset_0_-1px_2px_#0002]"
+          style={{
+            left: `${(x / 1024) * 100}%`,
+            top: `${(y / 1536) * 100}%`,
+            backgroundColor: POLISH_COLORS[styleKey],
+            transform: `translate(-50%, -50%) rotate(${angle}deg)`,
+          }}
+        />
+      ))}
+    </div>
+  );
 }
 
 export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
   isLight,
   look,
-  visual,
-  sweepTrigger,
   activeCategoryFilter,
+  onChooseCategory,
   canUndo,
   hoveredSlot,
   lastChangedSlot,
@@ -79,19 +96,6 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
   onHoverSlot,
   registerStripSlotRef,
 }) => {
-  // Two-layer visual state for the clip-path sweep reveal
-  const [oldVisual, setOldVisual] = useState<StageVisualSnapshot>(visual);
-  const [newVisual, setNewVisual] = useState<StageVisualSnapshot>(visual);
-  const [isSweeping, setIsSweeping] = useState(false);
-
-  const oldLayerRef = useRef<HTMLDivElement | null>(null);
-  const newLayerRef = useRef<HTMLDivElement | null>(null);
-  const glintLineRef = useRef<HTMLDivElement | null>(null);
-  const committedVisualRef = useRef<StageVisualSnapshot>(visual);
-  const sweepRafRef = useRef<number | null>(null);
-  const prevSweepIdRef = useRef<number>(sweepTrigger.id);
-
-  // 360° drag-to-rotate state (DOM-driven for 60fps zero-re-render drag)
   const spinRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement | null>(null);
   const dashedRingRef = useRef<SVGEllipseElement | null>(null);
@@ -149,76 +153,6 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, []);
 
-  // Sweep-line clip-path reveal whenever sweepTrigger.id increments
-  useEffect(() => {
-    if (sweepTrigger.id === prevSweepIdRef.current) {
-      committedVisualRef.current = visual;
-      setOldVisual(visual);
-      setNewVisual(visual);
-      return;
-    }
-    prevSweepIdRef.current = sweepTrigger.id;
-
-    if (sweepRafRef.current !== null) {
-      window.cancelAnimationFrame(sweepRafRef.current);
-      sweepRafRef.current = null;
-    }
-
-    const prevSnapshot = committedVisualRef.current;
-    const nextSnapshot = visual;
-    const imageChanged = prevSnapshot.image !== nextSnapshot.image;
-
-    setOldVisual(prevSnapshot);
-    setNewVisual(nextSnapshot);
-    setIsSweeping(true);
-
-    const [rangeStart, rangeEnd] =
-      sweepTrigger.fullSweep || imageChanged
-        ? [0.02, 0.99]
-        : SLOT_META[sweepTrigger.slot].sweepRange;
-
-    const duration = 720;
-    const startTime = performance.now();
-
-    const step = (now: number) => {
-      const t = Math.min(1, (now - startTime) / duration);
-      const eased = easeInOutQuad(t);
-      const yFrac = rangeStart + (rangeEnd - rangeStart) * eased;
-      const yPct = yFrac * 100;
-
-      if (newLayerRef.current) {
-        newLayerRef.current.style.clipPath = `inset(0 0 ${(100 - yPct).toFixed(2)}% 0)`;
-      }
-      if (oldLayerRef.current) {
-        oldLayerRef.current.style.clipPath = `inset(${yPct.toFixed(2)}% 0 0 0)`;
-      }
-      if (glintLineRef.current) {
-        glintLineRef.current.style.top = `${yPct.toFixed(2)}%`;
-        glintLineRef.current.style.opacity = t < 0.08 ? `${t / 0.08}` : t > 0.9 ? `${(1 - t) / 0.1}` : '1';
-      }
-
-      if (t < 1) {
-        sweepRafRef.current = window.requestAnimationFrame(step);
-      } else {
-        committedVisualRef.current = nextSnapshot;
-        setOldVisual(nextSnapshot);
-        if (newLayerRef.current) newLayerRef.current.style.clipPath = 'none';
-        if (oldLayerRef.current) oldLayerRef.current.style.clipPath = 'none';
-        if (glintLineRef.current) glintLineRef.current.style.opacity = '0';
-        setIsSweeping(false);
-        sweepRafRef.current = null;
-      }
-    };
-
-    sweepRafRef.current = window.requestAnimationFrame(step);
-
-    return () => {
-      if (sweepRafRef.current !== null) {
-        window.cancelAnimationFrame(sweepRafRef.current);
-      }
-    };
-  }, [sweepTrigger.id, sweepTrigger.slot, sweepTrigger.fullSweep, visual]);
-
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
     setIsDragging(true);
@@ -254,6 +188,11 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
   };
+
+  const closeUp = activeCategoryFilter === 'makeup' || activeCategoryFilter === 'hair';
+  const nailsCloseUp = activeCategoryFilter === 'nails';
+  const zoom = closeUp ? 'scale(4.6)' : nailsCloseUp ? 'scale(3.3)' : 'scale(1)';
+  const zoomOrigin = closeUp ? '50% 1%' : nailsCloseUp ? '50% 46%' : '50% 50%';
 
   const surfaceBtnClass = isLight
     ? 'bg-[#fbfaf8] text-[#151515] border-[#e4e1dc] shadow-[0_2px_10px_rgba(30,24,18,0.08)] hover:border-[#c9c3b8]'
@@ -308,6 +247,16 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
           </span>
         </div>
       </div>
+
+      {(closeUp || nailsCloseUp || activeCategoryFilter === 'draping') && (
+        <button
+          type="button"
+          onClick={() => onChooseCategory('all')}
+          className={`absolute left-[4%] top-[3%] z-30 cursor-pointer rounded-full border px-3 py-1.5 text-[11px] font-semibold ${surfaceBtnClass}`}
+        >
+          View full look
+        </button>
+      )}
 
       {/* Top-Right 3D / AR Pill Toggle */}
       <div
@@ -400,10 +349,11 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
             <div key={slot} className="group relative flex items-center">
               <button
                 type="button"
-                onClick={() => onCycleSlot(slot, true)}
+                onClick={() => onChooseCategory(slot)}
                 onMouseEnter={() => onHoverSlot(slot)}
                 onMouseLeave={() => onHoverSlot(null)}
-                aria-label={`Cycle ${SLOT_META[slot].label}: currently ${activeItem?.name}`}
+                aria-label={`Browse ${SLOT_META[slot].label}`}
+                aria-pressed={isSlotActive}
                 className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 hover:scale-[1.08] lg:h-10 lg:w-10 ${
                   isSlotActive ? activeBtnClass : surfaceBtnClass
                 }`}
@@ -411,7 +361,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
                 <Icon className="h-4 w-4" />
               </button>
               <span className="pointer-events-none absolute left-full ml-2.5 whitespace-nowrap rounded-full bg-[#151515] px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100">
-                {SLOT_META[slot].shortLabel} · {activeItem?.name}
+                {SLOT_META[slot].shortLabel}{activeItem && ` · ${activeItem.name}`}
               </span>
             </div>
           );
@@ -458,7 +408,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
               onClick={() => onCycleSlot(slot, false)}
               onMouseEnter={() => onHoverSlot(slot)}
               onMouseLeave={() => onHoverSlot(null)}
-              title={`Click to change ${SLOT_META[slot].shortLabel}: ${item.name}`}
+              title={`Click to change ${SLOT_META[slot].shortLabel}: ${item?.name ?? 'Choose a style'}`}
               className={`group relative h-[52px] w-[46px] cursor-pointer overflow-hidden rounded-[7px] border-[1.5px] transition-all duration-200 lg:h-[60px] lg:w-[54px] ${
                 isHighlighted
                   ? isLight
@@ -469,13 +419,15 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
                     : 'border-transparent bg-[#181F18] hover:border-[#B9A36A]'
               }`}
             >
-              <img
-                key={justChanged ? `${item.key}-${changePulseKey}` : item.key}
-                src={item.thumb}
-                alt={item.name}
-                style={{ objectPosition: item.thumbPosition }}
-                className={`h-full w-full object-cover ${justChanged ? 'bridal-strip-pop' : ''}`}
-              />
+              {item && (
+                <img
+                  key={justChanged ? `${item.key}-${changePulseKey}` : item.key}
+                  src={item.thumb}
+                  alt={item.name}
+                  style={{ objectPosition: item.thumbPosition }}
+                  className={`h-full w-full object-cover ${justChanged ? 'bridal-strip-pop' : ''}`}
+                />
+              )}
               <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-1 pb-0.5 pt-2 text-[8px] font-semibold uppercase tracking-[0.08em] text-white">
                 {SLOT_META[slot].shortLabel}
               </span>
@@ -488,6 +440,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
       <div className="relative z-10 flex h-[600px] w-[320px] flex-col items-center justify-end pb-10 sm:h-[660px] sm:w-[360px] lg:h-[750px] lg:w-[420px]">
         {/* White 360° Turntable Platform positioned directly under bride's feet */}
         <div
+          hidden={closeUp || nailsCloseUp}
           className="group/tt pointer-events-auto absolute bottom-[18px] left-1/2 z-[1] h-[112px] w-[108%] -translate-x-1/2 sm:h-[124px] lg:h-[136px]"
           aria-hidden="true"
         >
@@ -544,7 +497,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
             <span className="inline-block transition-transform duration-300 group-hover/tt:-translate-x-1">
               ⟲
             </span>
-            <span>360°</span>
+            <span>Drag to tilt</span>
             <span className="inline-block transition-transform duration-300 group-hover/tt:translate-x-1">
               ⟳
             </span>
@@ -554,6 +507,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
         {/* Dynamic Foot Contact Shadow */}
         <div
           ref={shadowRef}
+          hidden={closeUp || nailsCloseUp}
           aria-hidden="true"
           className="pointer-events-none absolute bottom-[64px] left-1/2 z-[2] h-[22px] w-[52%] -translate-x-1/2 rounded-[50%] blur-[2px] sm:bottom-[70px] lg:bottom-[76px]"
           style={{
@@ -571,52 +525,42 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
           onPointerCancel={handlePointerUp}
           style={{ perspective: '1600px', touchAction: 'pan-y' }}
           className={`relative z-[4] h-[91%] w-full ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-          aria-label="Interactive 360 degree bridal preview. Drag horizontally to rotate."
+          aria-label="Bridal look preview. Drag horizontally to tilt."
         >
           <div
             ref={spinRef}
             style={{ transformOrigin: '50% 100%', willChange: 'transform' }}
             className="relative h-full w-full"
           >
-            {/* Base / Old Layer (visible below the sweep line during transition) */}
             <div
-              ref={oldLayerRef}
-              className="pointer-events-none absolute inset-0 flex items-end justify-center"
+              data-preview-focus={activeCategoryFilter}
+              className="pointer-events-none absolute bottom-0 left-1/2 aspect-[2/3] w-full max-w-full -translate-x-1/2"
             >
-              <img
-                src={oldVisual.image}
-                alt="Current bridal look preview"
-                draggable={false}
-                style={{ filter: oldVisual.filterCss }}
-                className="h-full w-full object-contain object-bottom drop-shadow-[0_16px_26px_rgba(32,24,18,0.14)]"
-              />
+              <div
+                className="relative h-full w-full transition-transform duration-500 motion-reduce:transition-none"
+                style={{ transform: zoom, transformOrigin: zoomOrigin }}
+              >
+                <img
+                  src="/assets/bridals/try-on/model.webp"
+                  alt="Bridal model wearing the current look"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full"
+                />
+                {(['draping', 'hair', 'makeup'] as const).map((slot) => (
+                  look[slot] && (
+                    <img
+                      key={slot}
+                      data-preview-layer={slot}
+                      src={`/assets/bridals/try-on/${look[slot]}.webp`}
+                      alt=""
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full"
+                    />
+                  )
+                ))}
+                {look.nails && <NailColor styleKey={look.nails} />}
+              </div>
             </div>
-
-            {/* New Layer (revealed above the sweep line during transition) */}
-            <div
-              ref={newLayerRef}
-              className="pointer-events-none absolute inset-0 flex items-end justify-center"
-              style={{ opacity: isSweeping ? 1 : 0 }}
-            >
-              <img
-                src={newVisual.image}
-                alt="Updated bridal look preview"
-                draggable={false}
-                style={{ filter: newVisual.filterCss }}
-                className="h-full w-full object-contain object-bottom drop-shadow-[0_16px_26px_rgba(32,24,18,0.14)]"
-              />
-            </div>
-
-            {/* Glowing 2px White Sweep Glint Line */}
-            <div
-              ref={glintLineRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-[12%] z-20 h-[2px] rounded-full bg-white opacity-0"
-              style={{
-                boxShadow:
-                  '0 0 18px 3px rgba(255,255,255,0.92), 0 0 6px 1px rgba(255,255,255,1)',
-              }}
-            />
           </div>
         </div>
       </div>
