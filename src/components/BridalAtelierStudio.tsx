@@ -14,11 +14,11 @@ import {
   INITIAL_BRIDAL_LOOK,
   ITEM_BY_KEY,
   ITEMS_BY_SLOT,
-  SLOT_META,
   SLOT_ORDER,
   STYLIST_CURATED_LOOKS,
   buildDynamicBridalWhatsAppUrl,
   computeBridalHarmonyScores,
+  getCuratedLook,
 } from '../data/bridalLookBuilderData';
 import { BridalCatalogPanel } from './bridal-atelier/BridalCatalogPanel';
 import { BridalTryOnStage } from './bridal-atelier/BridalTryOnStage';
@@ -92,6 +92,7 @@ export function BridalAtelierStudio() {
 
   // Core look state
   const [look, setLook] = useState<BridalLookSelection>(INITIAL_BRIDAL_LOOK);
+  const preset = getCuratedLook(look);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [lastChangedSlot, setLastChangedSlot] = useState<BridalSlotKey>('makeup');
   const [changePulseKey, setChangePulseKey] = useState(0);
@@ -219,7 +220,7 @@ export function BridalAtelierStudio() {
     setLastChangedSlot(prevEntry.changedSlot);
     setChangePulseKey((k) => k + 1);
     setBookedReady(false);
-    showToast(`Restored · ${SLOT_META[prevEntry.changedSlot].shortLabel}`);
+    showToast(getCuratedLook(prevEntry.look)?.name ?? 'Previous look restored');
   }, [history, showToast]);
 
   // Apply each preset as one look so the preview and booking update together.
@@ -229,6 +230,9 @@ export function BridalAtelierStudio() {
       showToast(toastLabel);
 
       setLook(targetSelection);
+      setActiveCeremony(null);
+      setSearchQuery('');
+      setSavedOnly(false);
       setActiveTab('all');
       setLastChangedSlot('makeup');
       setChangePulseKey((key) => key + 1);
@@ -350,6 +354,50 @@ export function BridalAtelierStudio() {
               { text: 'ATELIER', className: isLight ? 'text-[#737B4C]' : 'text-[#B9A36A]' },
             ]}
           />
+        </div>
+
+        <div role="group" aria-labelledby="ready-looks" className="mb-6">
+          <h3 id="ready-looks" className="mb-1 font-display text-xl">Ready-made bridal looks</h3>
+          <p className="mb-4 text-sm opacity-80">
+            Choose a photo to try the matching styles. Jewellery is for inspiration and excluded from the total.
+          </p>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+            {STYLIST_CURATED_LOOKS.map((style, index) => (
+              <button
+                key={style.name}
+                type="button"
+                aria-pressed={preset === style}
+                onClick={() => {
+                  if (preset === style) return;
+                  stylistIndexRef.current = index;
+                  applyPresetLook(style.selection, style.name);
+                }}
+                className="group relative cursor-pointer rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-[#737B4C]/15 group-aria-pressed:ring-2 group-aria-pressed:ring-[#B9A36A] group-aria-pressed:ring-offset-2 sm:aspect-square">
+                  <img
+                    src={style.photo}
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                    style={{ objectPosition: style.position }}
+                    className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                  />
+                  {preset === style && (
+                    <span aria-hidden="true" className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-[#263627] text-sm text-white">✓</span>
+                  )}
+                </span>
+                <span className="mt-2 block min-h-8 text-xs font-semibold leading-4 sm:text-sm lg:min-h-10">
+                  {style.name}
+                </span>
+              </button>
+            ))}
+          </div>
+          {preset && (
+            <p aria-live="polite" className="mt-2 border-l-2 border-[#B9A36A] pl-3 text-sm">
+              <strong>{preset.name}</strong> · {preset.jewellery}
+            </p>
+          )}
         </div>
 
         {/* 3-Column Maison Edit Try-On Studio Workspace */}

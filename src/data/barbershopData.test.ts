@@ -1,3 +1,7 @@
+import { existsSync } from 'node:fs';
+import {
+  STYLIST_CURATED_LOOKS, SLOT_ORDER, ITEM_BY_KEY, getCuratedLook, buildDynamicBridalWhatsAppUrl,
+} from './bridalLookBuilderData';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -142,4 +146,22 @@ test('filterProductsByCategory and buildProductWhatsAppUrl filter and format sal
   assert.ok(waUrl.startsWith('https://wa.me/919624396903?text='));
   assert.ok(decodeURIComponent(waUrl).includes('Matte Molding Hair Clay'));
   assert.ok(decodeURIComponent(waUrl).includes('Moroccan Argan & Rose Hair Elixir'));
+});
+
+test('six bridal presets have local photos, compatible layers and matching booking details', () => {
+  assert.equal(new Set(STYLIST_CURATED_LOOKS.map(p => p.photo)).size, 6);
+  for (const preset of STYLIST_CURATED_LOOKS) {
+    const { selection, name, jewellery, photo } = preset;
+    assert.ok(existsSync('public' + photo));
+    assert.equal(getCuratedLook(selection), preset);
+    const text = new URL(buildDynamicBridalWhatsAppUrl(selection, [])).searchParams.get('text')!;
+    assert.ok(text.includes(name) && text.includes(jewellery));
+    for (const slot of SLOT_ORDER) {
+      const item = ITEM_BY_KEY[selection[slot]];
+      assert.equal(item.slot, slot);
+      assert.ok(text.includes(item.name));
+      if (slot !== 'nails') assert.ok(existsSync('public/assets/bridals/try-on/' + item.key + '.webp'));
+    }
+    assert.equal(getCuratedLook({ ...selection, makeup: '' }), undefined);
+  }
 });

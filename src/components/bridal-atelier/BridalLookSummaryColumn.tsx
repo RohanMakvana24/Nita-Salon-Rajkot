@@ -8,6 +8,7 @@ import {
   BridalLookSelection,
   BridalSlotKey,
   HarmonyMetric,
+  getCuratedLook,
   ITEM_BY_KEY,
   SLOT_META,
   SLOT_ORDER,
@@ -135,6 +136,7 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
   onBookLookClick,
   registerLookRowThumbRef,
 }) => {
+  const preset = getCuratedLook(look);
   const animatedTotal = useAnimatedNumber(totalPrice, 600);
   const ctaBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -194,6 +196,16 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
             {formatINR(animatedTotal)}
           </span>
         </div>
+
+        {preset && (
+          <div className="mt-3 flex items-center gap-3">
+            <img src={preset.photo} alt="" className="h-16 w-12 rounded-lg object-cover" />
+            <div className="text-xs leading-4">
+              <p className="font-semibold">{preset.name}</p>
+              <p>Jewellery inspiration · {preset.jewellery}</p>
+            </div>
+          </div>
+        )}
 
         {/* 4 Interactive Piece Rows */}
         <div className="my-2.5 flex flex-1 flex-col justify-between gap-2">

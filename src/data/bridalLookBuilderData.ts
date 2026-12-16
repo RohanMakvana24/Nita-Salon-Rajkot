@@ -37,7 +37,9 @@ export interface BridalCeremonyTile {
 
 export interface CuratedStylistLook {
   name: string;
-  subtitle: string;
+  photo: string;
+  position: string;
+  jewellery: string;
   selection: BridalLookSelection;
 }
 
@@ -544,36 +546,54 @@ export const INITIAL_BRIDAL_LOOK: BridalLookSelection = {
 
 export const STYLIST_CURATED_LOOKS: CuratedStylistLook[] = [
   {
-    name: 'Royal Phera Heritage',
-    subtitle: 'Airbrush base · Mogra bun · Panetar veil',
+    name: 'Royal Gujarati Bride',
+    photo: '/assets/bridals/looks/29368865.jpg',
+    position: '50% 25%',
+    jewellery: 'Kundan choker, emerald drops & maang tikka',
     selection: { makeup: 'm1', hair: 'h1', draping: 'd1', nails: 'n1' },
   },
   {
-    name: 'Emerald Velvet Reception',
-    subtitle: 'Velvet HD glam · Hollywood waves · Shoulder fall',
-    selection: { makeup: 'm2', hair: 'h2', draping: 'd2', nails: 'n2' },
+    name: 'Haldi Glow',
+    photo: '/assets/bridals/looks/7875026.jpg',
+    position: '65% 38%',
+    jewellery: 'Marigold earrings & a floral hair garland',
+    selection: { makeup: 'm4', hair: 'h4', draping: 'd4', nails: 'n3' },
   },
   {
-    name: 'Caramel Sangeet Night',
-    subtitle: 'Bronze glam · Balayage waves · Belted drape',
-    selection: { makeup: 'm3', hair: 'h3', draping: 'd3', nails: 'n3' },
+    name: 'Mehendi Elegance',
+    photo: '/assets/bridals/looks/31979899.jpg',
+    position: '50% 22%',
+    jewellery: 'Green floral earrings, tikka & wristlets',
+    selection: { makeup: 'm10', hair: 'h7', draping: 'd2', nails: 'n2' },
   },
   {
-    name: 'Sunlit Haldi & Florals',
-    subtitle: 'Glass-skin dewy · Floral high bun · Organza drape',
-    selection: { makeup: 'm4', hair: 'h4', draping: 'd4', nails: 'n4' },
+    name: 'Pastel Wedding',
+    photo: '/assets/bridals/looks/12985737.jpg',
+    position: '50% 20%',
+    jewellery: 'Blush stones, pearl choker & delicate nath',
+    selection: { makeup: 'm5', hair: 'h13', draping: 'd4', nails: 'n4' },
   },
   {
-    name: 'Blush Couture Fusion',
-    subtitle: 'Velvet glam · Mogra bun · Organza veil · Pearl nails',
-    selection: { makeup: 'm2', hair: 'h1', draping: 'd4', nails: 'n1' },
+    name: 'Reception Glam',
+    photo: '/assets/bridals/looks/9344397.jpg',
+    position: '50% 18%',
+    jewellery: 'Layered gold necklaces & statement jhumkas',
+    selection: { makeup: 'm2', hair: 'h5', draping: 'd5', nails: 'n1' },
   },
   {
-    name: 'Sapphire Reception',
-    subtitle: 'Burgundy kohl · Pearl braid · Sapphire chiffon · Pearl nails',
-    selection: { makeup: 'm6', hair: 'h5', draping: 'd5', nails: 'n1' },
+    name: 'Sangeet Queen',
+    photo: '/assets/bridals/looks/30155172.jpg',
+    position: '50% 24%',
+    jewellery: 'A slim choker & drop earrings',
+    selection: { makeup: 'm9', hair: 'h8', draping: 'd3', nails: 'n2' },
   },
 ];
+
+export function getCuratedLook(look: BridalLookSelection) {
+  return STYLIST_CURATED_LOOKS.find(({ selection }) =>
+    SLOT_ORDER.every((slot) => selection[slot] === look[slot])
+  );
+}
 
 export interface HarmonyMetric {
   id: string;
@@ -642,9 +662,12 @@ export function buildDynamicBridalWhatsAppUrl(
     .map((k) => ITEM_BY_KEY[k]?.name)
     .filter(Boolean) as string[];
 
+  const preset = getCuratedLook(look);
   const lines = [
     "*NITA'S BRIDAL ATELIER — CUSTOM LOOK BOOKING*",
     '━━━━━━━━━━━━━━━━━━━━━━',
+    preset ? `Look: ${preset.name}` : '',
+    preset ? `Jewellery inspiration (not included in total): ${preset.jewellery}` : '',
     ...items.map((item) => `• ${SLOT_META[item.slot].label}: ${item.name} (${formatINR(item.price)})`),
     brideProfileNote ? `• Bride Profile: ${brideProfileNote}` : '',
     savedNames.length > 0 ? `• Saved Wishlist: ${savedNames.join(', ')}` : '',

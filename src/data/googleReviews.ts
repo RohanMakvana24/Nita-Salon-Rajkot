@@ -1,13 +1,13 @@
 // Selected Google reviews supplied for Nita's Salon, Rajkot.
 export const SUPPLIED_GOOGLE_REVIEWS: [name: string, date: string, quote: string, truncated?: boolean][] = [
-  ["Trusha Ponkiya","2 months ago","I visited joie saloon first time but it's really awesome experience. Satisfied with Jay bhai's great work. His dedication towards work is really great. Must visit Joie saloon. Thank you."],
-  ["Janu Davda","5 months ago","Awesome experience. Ambience is good , reasonable cost for quality of work and professional service . Friendly staff and offered great advice. Definitely recommend this place."],
-  ["Janki Nimavat","3 months ago","Absolutely loved the experience from start to finish! Exceptional service, warm atmosphere, and I left feeling completely refreshed. 🥳"],
-  ["Sneha Parekh","4 months ago","Amazing service and quality of work. The owner is very knowledgeable and provides prompt response"],
-  ["deeksha verma","10 months ago","I went to Joie salon for hair and skin related services. The owner and staff are friendly and have a good ear. The quality of work is great, that too at reasonable & competitive prices."],
-  ["sheetal pawar","10 months ago","The experience was very nice. Service was excellent. And I loved my hair wash, cut and blow dry procedures. Looking forward to get more service from JOIE SALON."],
-  ["Hiteksha","10 months ago","It was my amazing experience great atmosphere, I had really dried hair so I visited this saloon for nanoplastia it was done amazingly , really visible result in hair and amazing experience"],
-  ["Priyanshi Patodiya","2 years ago","Amazing experience. Must visit place.Had a great hair spa in a very relaxing environment. The owner & main stylist, is a talented artist,quite attentive & delivers excellent results. The hair cut was so fabulous. Just had a perfect makeover."],
-  ["Maitree Mithani","2 years ago","Very nice and relaxing ambiance! Staff working very patiently and very satisfying service in reasonable prices:)"],
-  ["Dhara Jethani","2 years ago","Wonderful keratin treetment done @joiesalon"],
+  ["S Prerna", "a year ago", "Such an amazing she is as person as well, made me feel confident with new hairs also had a chance to donate my hairs.. thank you so much for amazing haircut ✨️"],
+  ["Parvinkhan yusufzai", "a year ago", "Had an amazing experience! Both the facial and mani-pedi were done by Bharti ma’am and Kajal ma’am, and they did a wonderful job. The facial left my skin glowing and refreshed, and the mani-pedi was super relaxing and neat.", true],
+  ["Jiya Joshi", "a year ago", "I got global hair coloring done by Mr. Vishal and Ravi. The entire experience was very amicable and comfortable. The results were also a reflection of the good work done by the professionals. Thank you!"],
+  ["MANSI BARBHAYA", "3 months ago", "Really happy with the waxing service! Very neat, hygienic, and professionally done. Thank you Sugra di for making the whole experience comfortable. Definitely recommended!"],
+  ["Neha Padariya", "3 months ago", "I had an amazing experience at Nita's Salon on my first visit! The staff was welcoming, the salon was clean and professional, and I felt comfortable throughout my appointment.", true],
+  ["hiral lukka", "4 months ago", "Visited Nita’s salon lovely girl Diksha did my hairwash and blowdry . She made me feel comfortable and the blowdry turned out smooth and bouncy exactly how I wanted ."],
+  ["Nikki Jethani", "6 months ago", "I booked a full body massage with Sugra, and it was honestly one of the best massages I have ever had. Sugra took the time to understand my needs and applied just the right amount of pressure throughout the session.", true],
+  ["RUSHIKA KHANCHANDANI", "2 months ago", "Really Nice makeup and hairstyle by kartik Sir. Nice experience he did great job really appreciated keep it up"],
+  ["Krishna Rathod", "2 months ago", "A relaxing mani-pedi and an amazing hair spa, beautifully done by Manisha and her team. Thank you for the warm service, attention to detail, and for making the entire experience so soothing and rejuvenating.", true],
+  ["Kajal Rudakiya", "3 years ago", "I had an amazing experience at the Nita’s Salon! The staff was friendly and attentive, making me feel comfortable throughout the entire Keratin treatment.", true],
 ];
