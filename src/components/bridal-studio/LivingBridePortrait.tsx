@@ -1,3 +1,4 @@
+import { detectSoftwareWebGL } from '../../lib/graphics';
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import {
   BRIDE_FRAMES,
@@ -336,11 +337,13 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       const maybeGl = canvas.getContext('webgl', {
         alpha: true,
         premultipliedAlpha: true,
-        antialias: true,
+        antialias: false,
         preserveDrawingBuffer: true,
       });
       if (!maybeGl) return;
       const gl: WebGLRenderingContext = maybeGl;
+      const software = detectSoftwareWebGL(gl);
+      const compact = window.matchMedia('(max-width: 767px), (pointer: coarse)');
       const fxCtx = fxCanvas.getContext('2d');
 
       let destroyed = false;
@@ -1582,6 +1585,11 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       const io = new IntersectionObserver(
         (entries) => {
           visible = entries[0]?.isIntersecting ?? true;
+          if (!visible) window.cancelAnimationFrame(rafId);
+          else if (ready && !destroyed) {
+            window.cancelAnimationFrame(rafId);
+            rafId = window.requestAnimationFrame(frame);
+          }
         },
         { threshold: 0 }
       );
@@ -1591,8 +1599,10 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.25 : 2);
         const rect = canvas.getBoundingClientRect();
         if (rect.width && rect.height) {
-          canvas.width = Math.round(rect.width * dpr);
-          canvas.height = Math.round(rect.height * dpr);
+          // Limit fragment shader work independently of the particle overlay.
+          const scale = software ? Math.min(0.65, 310 / rect.width) : compact.matches ? 1 : dpr;
+          canvas.width = Math.round(rect.width * scale);
+          canvas.height = Math.round(rect.height * scale);
           gl.viewport(0, 0, canvas.width, canvas.height);
         }
         const fxRect = fxCanvas.getBoundingClientRect();
@@ -1607,8 +1617,10 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       ro.observe(fxCanvas);
 
       const frame = (now: number) => {
-        if (destroyed) return;
+        if (destroyed || !visible) return;
         rafId = window.requestAnimationFrame(frame);
+        const interval = software ? 80 : compact.matches ? 32 : 16;
+        if (now - last < interval || (now < scrollUntil - 300 && canvas.dataset.ready)) return;
         const dt = Math.min(0.04, (now - last) / 1000);
         last = now;
         if (!ready || !visible || wrap.closest('[inert]')) return;

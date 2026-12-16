@@ -416,7 +416,7 @@ export const BridalCatalogPanel: React.FC<BridalCatalogPanelProps> = ({
                           : 'border-transparent bg-[#181F18] group-hover:border-[#495A49]'
                     }`}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={item.thumb}
                       alt={item.name}
                       style={{ objectPosition: item.thumbPosition }}

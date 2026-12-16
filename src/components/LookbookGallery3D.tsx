@@ -1,5 +1,7 @@
 'use client';
 
+import { preferLightweightCards } from '../lib/graphics';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { LeafThroughObject, withSoftBasicShadows } from 'leafthrough';
@@ -429,7 +431,7 @@ export function LookbookGallery3D({ theme }: LookbookGallery3DProps) {
     const mount = canvasHostRef.current;
     if (!mount) return;
 
-    if (!detectWebGLSupport()) {
+    if (preferLightweightCards() || !detectWebGLSupport()) {
       setWebglReady(false);
       return;
     }
@@ -569,7 +571,7 @@ export function LookbookGallery3D({ theme }: LookbookGallery3DProps) {
           layout: layoutMode,
           pageAspect: PAGE_ASPECT,
           loop: false,
-          preload: Infinity,
+          preload: 2,
           paper: {
             grain: true,
             grainScale: 1.5,

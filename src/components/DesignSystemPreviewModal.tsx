@@ -41,7 +41,7 @@ const PHASE_SUMMARIES = [
     file: 'phase-1-content-plan.md',
     title: 'Content & Website Structure Blueprint',
     highlights: [
-      'Uses verified Nita’s Salon Rajkot details (Nita’s Building, Kotecha Cir, Kailash Nagar, +91 82828 48453, WhatsApp, Instagram) across hair, skincare, nails, and bridal services.',
+      'Uses verified Nita’s Salon Rajkot details (Nita’s Building, Kotecha Cir, Kailash Nagar, +91 99799 97340, WhatsApp, Instagram) across hair, skincare, nails, and bridal services.',
       'Defines single-page reading order and faithful client review excerpts across Google, Justdial & Magicpin.',
       'Routes rate confirmations directly to WhatsApp and salon phone while preserving transparent consultation guidance.',
     ],
@@ -478,7 +478,7 @@ export const DesignSystemPreviewModal: React.FC<DesignSystemPreviewModalProps> =
                     Body copy uses <strong className="text-[#F7F1E8]">Plus Jakarta Sans</strong> at 15px–16px with 1.6 line-height for effortless readability across dark and light surfaces.
                   </p>
                   <p className="font-mono text-xs text-[#D9A34B] tabular-nums">
-                    Tabular Figures: +91 82828 48453 · 4.9 / 5 (280+ Reviews)
+                    Tabular Figures: +91 99799 97340 · 4.9 / 5 (280+ Reviews)
                   </p>
                 </div>
 

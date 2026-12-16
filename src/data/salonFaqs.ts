@@ -10,7 +10,7 @@ export const SALON_FAQS: SalonFaqItem[] = [
     id: 'walkin-vs-appointment',
     question: 'Do I need to book in advance, or are walk-ins welcome?',
     answer:
-      'Walk-ins are always welcome! However, to avoid waiting—especially on Friday evenings, weekends, and during wedding or Navratri seasons in Rajkot—we recommend booking your preferred slot via WhatsApp or phone call (+91 82828 48453).',
+      'Walk-ins are always welcome! However, to avoid waiting—especially on Friday evenings, weekends, and during wedding or Navratri seasons in Rajkot—we recommend booking your preferred slot via WhatsApp or phone call (+91 99799 97340).',
     category: 'booking',
   },
   {

@@ -94,11 +94,11 @@ export const BUSINESS_INFO: BusinessContactInfo = {
   fullAddress:
     'Nita’s Building, Kotecha Cir, nr. hotel KK international, Near Kotecha Chowk, Kailash Nagar, Rajkot, Gujarat 360007',
   neighborhood: 'Kotecha Chowk · Kailash Nagar, Rajkot',
-  phoneDisplay: '+91 82828 48453',
-  phoneHref: 'tel:+918282848453',
-  bookingUrl: 'https://wa.me/919624396903',
-  instagramUrl: 'https://www.instagram.com/joiesalonrajkot/',
-  instagramHandle: '@joiesalonrajkot',
+  phoneDisplay: '+91 99799 97340',
+  phoneHref: 'tel:+919979997340',
+  bookingUrl: 'https://wa.me/919979997340',
+  instagramUrl: 'https://www.instagram.com/nitasalon_official/?hl=en',
+  instagramHandle: '@nitasalon_official',
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Nita%E2%80%99s+Building%2C+Kotecha+Cir%2C+nr.+hotel+KK+international%2C+Near+Kotecha+Chowk%2C+Kailash+Nagar%2C+Rajkot%2C+Gujarat+360007',
   googleReviewsUrl: 'https://www.google.com/search?q=Nita’s+Salon+Rajkot',
@@ -222,18 +222,6 @@ export const SERVICE_ITEMS: ServiceItem[] = [
     priceNote: 'Check current prices on Salonist',
     iconName: 'scissors',
   },
-  {
-    id: 'threading-waxing-care',
-    indexLabel: '10',
-    title: 'Body Care & Waxing',
-    category: 'skin',
-    description:
-      'Lipo and roll-on waxing, body and back polishing, and body care treatments.',
-    evidenceBasis:
-      'Salonist Body Care menu.',
-    priceNote: 'Check current prices on Salonist',
-    iconName: 'scissors',
-  },
 ];
 
 export const FAITHFUL_REVIEWS: ReviewExcerpt[] = SUPPLIED_GOOGLE_REVIEWS.map(
@@ -268,7 +256,7 @@ export const EVIDENCE_INVENTORY: EvidenceRecord[] = [
   {
     id: 'ev-phone',
     item: 'Telephone & WhatsApp',
-    value: '+91 82828 48453 (tel:+918282848453)',
+    value: '+91 99799 97340 (tel:+919979997340)',
     category: 'supplied_fact',
     source: 'Verified salon phone listing',
     draftBehavior: 'Use for direct call links.',
@@ -284,7 +272,7 @@ export const EVIDENCE_INVENTORY: EvidenceRecord[] = [
   {
     id: 'ev-instagram',
     item: 'Instagram Profile',
-    value: 'https://www.instagram.com/joiesalonrajkot/',
+    value: BUSINESS_INFO.instagramUrl,
     category: 'supplied_fact',
     source: 'Nita’s Salon Ladies Salon Instagram',
     draftBehavior: 'Use for social links and Ladies Lookbook Gallery showcase.',
@@ -328,7 +316,7 @@ export const INITIAL_GALLERY_SLOTS: GallerySlotItem[] = [
     aspectRatio: '4:5',
     status: 'awaiting_authentic_photo',
     framingNote:
-      'Reserved for authentic bridal makeup and saree draping looks from @joiesalonrajkot in Rajkot.',
+      'Reserved for authentic bridal makeup and saree draping looks from @nitasalon_official in Rajkot.',
   },
 ];
 
@@ -378,9 +366,9 @@ export function validatePublicCopyCompliance(
     violations.push(`Primary booking URL must match ${BUSINESS_INFO.bookingUrl}.`);
   }
 
-  // 4. Ensure phone href matches +91 82828 48453
-  if (info.phoneHref !== 'tel:+918282848453') {
-    violations.push('Phone href must match tel:+918282848453.');
+  // 4. Ensure phone href matches +91 99799 97340
+  if (info.phoneHref !== 'tel:+919979997340') {
+    violations.push('Phone href must match tel:+919979997340.');
   }
 
   return {
@@ -394,7 +382,7 @@ export function buildHairSalonSchemaJsonLd(info: BusinessContactInfo) {
     '@context': 'https://schema.org',
     '@type': 'HairSalon',
     name: info.name,
-    telephone: '+91-82828-48453',
+    telephone: '+91-99799-97340',
     address: {
       '@type': 'PostalAddress',
       streetAddress: info.streetAddress,

@@ -22,42 +22,36 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     name: 'Riya Patel',
     role: 'FOUNDER & MASTER STYLIST',
     image: '/assets/team/ai-barber-1.webp',
-    social: { instagram: 'https://www.instagram.com/joiesalonrajkot/' },
   },
   {
     id: '2',
     name: 'Meera Jadeja',
     role: 'BALAYAGE & COLOUR SPECIALIST',
     image: '/assets/team/ai-barber-2.webp',
-    social: { instagram: 'https://www.instagram.com/joiesalonrajkot/' },
   },
   {
     id: '3',
     name: 'Kavita Solanki',
     role: 'BRIDAL MAKEUP ARTIST',
     image: '/assets/team/ai-barber-3.webp',
-    social: { instagram: 'https://www.instagram.com/joiesalonrajkot/' },
   },
   {
     id: '4',
     name: 'Neha Rathod',
     role: 'LAYER CUT & BLOWOUT STYLIST',
     image: '/assets/team/ai-barber-4.webp',
-    social: { instagram: 'https://www.instagram.com/joiesalonrajkot/' },
   },
   {
     id: '5',
     name: 'Pooja Vaghela',
     role: 'SKIN & HYDRA GLOW SPECIALIST',
     image: '/assets/team/ai-barber-5.webp',
-    social: { instagram: 'https://www.instagram.com/joiesalonrajkot/' },
   },
   {
     id: '6',
     name: 'Anjali Parmar',
     role: 'NAIL ART & MANICURE LEAD',
     image: '/assets/team/ai-barber-6.webp',
-    social: { instagram: 'https://www.instagram.com/joiesalonrajkot/' },
   },
 ];
 

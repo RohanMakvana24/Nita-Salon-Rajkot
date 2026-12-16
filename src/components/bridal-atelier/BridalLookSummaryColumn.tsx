@@ -199,7 +199,7 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
 
         {preset && (
           <div className="mt-3 flex items-center gap-3">
-            <img src={preset.photo} alt="" className="h-16 w-12 rounded-lg object-cover" />
+            <img loading="lazy" decoding="async" src={preset.photo} alt="" className="h-16 w-12 rounded-lg object-cover" />
             <div className="text-xs leading-4">
               <p className="font-semibold">{preset.name}</p>
               <p>Jewellery inspiration · {preset.jewellery}</p>
@@ -243,7 +243,7 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
                   }`}
                 >
                   {item && (
-                    <img
+                    <img loading="lazy" decoding="async"
                       key={justChanged ? `${item.key}-${changePulseKey}` : item.key}
                       src={item.thumb}
                       alt={item.name}
@@ -406,7 +406,7 @@ export const BridalLookSummaryColumn: React.FC<BridalLookSummaryColumnProps> = (
                     : 'border-transparent bg-[#181F18] group-hover:border-[#B9A36A]'
                 }`}
               >
-                <img
+                <img loading="lazy" decoding="async"
                   src={item.thumb}
                   alt={item.name}
                   style={{ objectPosition: item.thumbPosition }}

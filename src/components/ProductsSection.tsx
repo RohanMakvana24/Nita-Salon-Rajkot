@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { buildProductWhatsAppUrl } from '../data/barbershopData';
-import { useTheme } from '../hooks/useActivity';
+import { useElementInView, useTheme } from '../hooks/useActivity';
 import { BlurRevealHeading } from './ui/blur-reveal-heading';
 import {
   DEFAULT_PRODUCT_INDEX,
@@ -15,7 +15,7 @@ import {
   EASE_FLIGHT_Y,
   FrameLayout,
 } from './products-3d/easing';
-import {
+import type {
   HotspotFrameState,
   ProductsStageEngine,
 } from './products-3d/ProductsStageEngine';
@@ -222,15 +222,30 @@ export const ProductsSection: React.FC = () => {
     link.click();
   }, [bagItems]);
 
-  // Mount Three.js studio showcase engine once
+  const nearby = useElementInView(stageRef, { once: true, rootMargin: '900px' });
+  // Reserve the correct stage height before the deferred renderer measures it.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || nearby) return;
+    const measure = () => setLayout(computeFrameLayout(stage.clientWidth, stage.clientHeight));
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [nearby]);
+
+  const [engineModule, setEngineModule] = useState<typeof import('./products-3d/ProductsStageEngine')>();
+  useEffect(() => {
+    if (nearby) void import('./products-3d/ProductsStageEngine').then(setEngineModule);
+  }, [nearby]);
+
   useEffect(() => {
     reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const container = stageRef.current;
     const glCanvas = glCanvasRef.current;
     const ghostCanvas = ghostCanvasRef.current;
-    if (!container || !glCanvas || !ghostCanvas) return;
+    if (!engineModule || !container || !glCanvas || !ghostCanvas) return;
 
-    const engine = new ProductsStageEngine(container, glCanvas, ghostCanvas, {
+    const engine = new engineModule.ProductsStageEngine(container, glCanvas, ghostCanvas, {
       onReady: () => {
         // Products stay hidden until the section scrolls into view
       },
@@ -277,7 +292,7 @@ export const ProductsSection: React.FC = () => {
       engine.dispose();
       engineRef.current = null;
     };
-  }, [flyProductToBag, triggerAddedState]);
+  }, [engineModule, flyProductToBag, triggerAddedState]);
 
   // Soft fade-and-rise of the name and price whenever the selected product changes
   const lastAnimatedIndexRef = useRef(currentIndex);

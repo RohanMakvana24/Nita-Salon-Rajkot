@@ -118,10 +118,11 @@ export function createGoldLabelTexture(
   line1: string,
   line2: string,
   aspectWidthOverHeight: number,
-  maxAnisotropy: number
+  maxAnisotropy: number,
+  labelResolution = 512
 ): THREE.CanvasTexture {
-  const baseH = 512;
-  const baseW = Math.max(512, Math.round(baseH * Math.max(0.9, Math.min(3.4, aspectWidthOverHeight))));
+  const baseH = labelResolution;
+  const baseW = Math.max(baseH, Math.round(baseH * Math.max(0.9, Math.min(3.4, aspectWidthOverHeight))));
   const canvas = document.createElement('canvas');
   canvas.width = baseW;
   canvas.height = baseH;
@@ -348,7 +349,8 @@ export function createCurvedLabelMesh(
   labelHeight: number,
   line1: string,
   line2: string,
-  maxAnisotropy: number
+  maxAnisotropy: number,
+  labelResolution = 512
 ): THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial> {
   vesselRoot.updateMatrixWorld(true);
   const raycaster = new THREE.Raycaster();
@@ -387,7 +389,7 @@ export function createCurvedLabelMesh(
   );
 
   const arcWidth = labelRadius * arcAngle;
-  const texture = createGoldLabelTexture(line1, line2, arcWidth / Math.max(0.01, labelHeight), maxAnisotropy);
+  const texture = createGoldLabelTexture(line1, line2, arcWidth / Math.max(0.01, labelHeight), maxAnisotropy, labelResolution);
   const mat = new THREE.MeshStandardMaterial({
     map: texture,
     roughness: 0.85,

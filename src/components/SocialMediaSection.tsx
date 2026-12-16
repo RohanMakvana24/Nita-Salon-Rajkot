@@ -1,5 +1,7 @@
 'use client';
 
+import { preferLightweightCards } from '../lib/graphics';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Play, Quote } from 'lucide-react';
 import { FaFacebookF, FaInstagram, FaYoutube } from 'react-icons/fa';
@@ -43,6 +45,7 @@ export function SocialMediaSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const nearby = useElementInView(sectionRef, { once: true, rootMargin: '280px' });
   const stageRef = useRef<HTMLDivElement>(null);
+  const enable3D = nearby && !preferLightweightCards();
   const getStage = useCallback(() => stageRef.current, []);
   const slots = useRef<(HTMLDivElement | null)[]>([]);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -103,12 +106,12 @@ export function SocialMediaSection() {
               <div className="community-deck__support" aria-hidden="true"><span /><span /></div>
               {PROFILES.map((profile, index) => <div className="community-deck__slot" key={profile.id} data-platform={profile.id} data-active={active === index} ref={node => { slots.current[index] = node; }} onPointerEnter={event => { if (event.pointerType === 'mouse') setActive(index); }} onFocusCapture={() => setActive(index)}>
                 <div className="community-deck__assembly">
-                  <SocialLanyardCard profile={profile} index={index} theme={theme} review={CARD_REVIEW} isSelected={active === index} enable3D={nearby} getStage={getStage}>
+                  <SocialLanyardCard profile={profile} index={index} theme={theme} review={CARD_REVIEW} isSelected={active === index} enable3D={enable3D} getStage={getStage}>
                   <div className="community-deck__connector" aria-hidden="true"><i /><span /></div>
                   <article className="community-card" aria-labelledby={`social-${profile.id}-title`}>
                     <CardClip id={profile.id} />
                     <div className="community-card__top"><span><profile.Icon aria-hidden="true" />{profile.platform}</span><span>0{index + 1}</span></div>
-                    <div className="community-card__identity"><span><img src="/assets/brand/joie-salon-icon-gold.webp" width="27" height="30" alt="Nita’s Salon" loading="lazy" /></span><div><h3 id={`social-${profile.id}-title`}>Nita’s Salon</h3><p>{profile.handle}</p></div></div>
+                    <div className="community-card__identity"><span><img src="/assets/brand/nita-salon-icon-gold.webp" width="27" height="30" alt="Nita’s Salon" loading="lazy" /></span><div><h3 id={`social-${profile.id}-title`}>Nita’s Salon</h3><p>{profile.handle}</p></div></div>
                     <div className={`community-card__preview community-card__preview--${profile.id}`}>
                       {profile.id === 'instagram' && <div className="community-card__photos">{['sangeet-caramel-glam', 'reception-couture-blowout', 'haldi-dewy-glow'].map((name, i) => <span key={name}><SkeletonImage src={`/assets/bridals/${name}.png`} alt={['Sangeet glam look', 'Couture blowout styling', 'Haldi dewy glow look'][i]} loading="lazy" /></span>)}</div>}
                       {profile.id === 'facebook' && <div className="community-card__community"><FaFacebookF aria-hidden="true" /><span>OUR KIND OF COMMUNITY</span><strong>Rooted in Rajkot.<br />Connected by style.</strong><span><MapPin size={10} aria-hidden="true" />Kotecha Chowk, Kailash Nagar, Rajkot</span></div>}

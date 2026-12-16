@@ -183,7 +183,7 @@ export async function createSocialCardTextures(
   ]);
 
   const [logo, bridal1, bridal2, bridal3, videoStill, icon] = await Promise.all([
-    loadImage('/assets/brand/joie-salon-icon-gold.webp'),
+    loadImage('/assets/brand/nita-salon-icon-gold.webp'),
     profile.id === 'instagram' ? loadImage('/assets/bridals/sangeet-caramel-glam.png') : null,
     profile.id === 'instagram' ? loadImage('/assets/bridals/reception-couture-blowout.png') : null,
     profile.id === 'instagram' ? loadImage('/assets/bridals/haldi-dewy-glow.png') : null,

@@ -1,3 +1,4 @@
+import { detectSoftwareWebGL } from '../../lib/graphics';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
@@ -106,22 +107,6 @@ const _box3 = new THREE.Box3();
 const _raycaster = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
 const _floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-
-function detectSoftwareWebGL(): boolean {
-  if (typeof document === 'undefined') return false;
-  try {
-    const probe = document.createElement('canvas');
-    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-    if (!gl) return true;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param) ?? '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-  } catch {
-    return false;
-  }
-}
 
 function pixelsPerUnitAtZ(z: number): number {
   const dist = BASE_CAM_POS.distanceTo(_v3a.set(0, 1.5, z));
@@ -245,7 +230,7 @@ export class ProductsStageEngine {
   private initThree(): void {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.glCanvas,
-      antialias: !this.isSoftwareGl,
+      antialias: !this.isSoftwareGl && !this.layout.isCompact,
       alpha: true,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
@@ -253,19 +238,23 @@ export class ProductsStageEngine {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.92;
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.setPixelRatio(this.isSoftwareGl ? 0.85 : Math.min(window.devicePixelRatio || 1, this.layout.isCompact ? 1.25 : 1.75));
+    this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.type = this.isSoftwareGl ? THREE.PCFSoftShadowMap : THREE.VSMShadowMap;
 
     this.scene = new THREE.Scene();
 
-    // Studio RoomEnvironment reflection via PMREM
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.pmremEnvMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environment = this.pmremEnvMap;
-    this.scene.environmentIntensity = 0.3;
-    pmrem.dispose();
+    // Software renderers can stall the whole page while baking a reflection map.
+    if (!this.isSoftwareGl) {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      const room = new RoomEnvironment();
+      this.pmremEnvMap = pmrem.fromScene(room, 0.04).texture;
+      this.scene.environment = this.pmremEnvMap;
+      this.scene.environmentIntensity = 0.3;
+      room.dispose();
+      pmrem.dispose();
+    }
 
     // Cameras
     this.calibCamera = new THREE.PerspectiveCamera(BASE_FOV, FRAME_W / FRAME_H, 1, 200);
@@ -285,8 +274,8 @@ export class ProductsStageEngine {
     const key = new THREE.DirectionalLight(0xffeed2, 2.25);
     key.position.set(-15, 12, 5);
     key.castShadow = true;
-    key.shadow.mapSize.width = 1024;
-    key.shadow.mapSize.height = 1024;
+    const shadowSize = this.layout.isCompact ? 512 : 1024;
+    key.shadow.mapSize.set(shadowSize, shadowSize);
     key.shadow.camera.left = -16;
     key.shadow.camera.right = 16;
     key.shadow.camera.top = 12;
@@ -426,7 +415,10 @@ export class ProductsStageEngine {
     this.cluster.position.copy(this.clusterRestPos);
 
     // 2. Build each product entity
-    calibrated.forEach((item, index) => {
+    for (const [index, item] of calibrated.entries()) {
+      // Yield between vessels so label generation cannot monopolize a scroll frame.
+      await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
+      if (this.disposed) return;
       const { spec, cx, cz, radius, height } = item;
       const vessel = createSalonVessel(spec.key, radius, height);
       vessel.traverse((object) => {
@@ -445,7 +437,8 @@ export class ProductsStageEngine {
         labelHeight,
         spec.labelLine1,
         spec.labelLine2,
-        maxAnisotropy
+        maxAnisotropy,
+        this.layout.isCompact || this.isSoftwareGl ? 256 : 512
       );
 
       this.disposableGeometries.push(labelMesh.geometry);
@@ -522,7 +515,7 @@ export class ProductsStageEngine {
         spring: { value: 0, velocity: 0 },
         spinDir: 1,
       });
-    });
+    }
 
     // 3. Big matte plaster sphere behind the center product
     const bigSolved = this.solveSpherePlacement(
@@ -596,6 +589,9 @@ export class ProductsStageEngine {
       this.disposableGeometries.push(geom);
       this.disposableMaterials.push(mat);
     });
+
+    await this.renderer.compileAsync(this.scene, this.camera);
+    if (this.disposed) return;
 
     // Draw once while still hidden so shaders and textures are ready before the fade-in
     this.renderer.shadowMap.needsUpdate = true;
@@ -719,7 +715,7 @@ export class ProductsStageEngine {
           this.revealRequested = true;
           this.tryStartReveal();
         }
-        if (this.isVisibleInViewport && !this.disposed && !this.rafId && !this.timeoutId) {
+        if (this.assetsReady && this.isVisibleInViewport && !this.disposed && !this.rafId && !this.timeoutId) {
           this.lastTime = performance.now();
           this.scheduleNextFrame();
         }

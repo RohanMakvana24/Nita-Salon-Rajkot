@@ -6,7 +6,7 @@
 
 - [ ] Salonનું official નામ અને Gujarati/English spelling.
 - [ ] Owner / website approval આપનાર વ્યક્તિનું નામ અને contact.
-- [ ] હાલ websiteમાં રહેલો **+91 82828 48453** number તમારો જ છે તેની confirmation.
+- [ ] હાલ websiteમાં રહેલો **+91 99799 97340** number તમારો જ છે તેની confirmation.
 - [ ] આ number પર WhatsApp booking messages મળે છે તેની confirmation. અલગ booking number હોય તો આપવો.
 - [ ] Public calling number અને WhatsApp number website પર બતાવવાની મંજૂરી.
 - [ ] સંપૂર્ણ address, landmark, pincode અને exact Google Maps business link/pin.

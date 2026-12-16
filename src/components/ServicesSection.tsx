@@ -82,12 +82,6 @@ const SERVICE_VISUALS: Record<string, { file: string; alt: string; tags: string[
     tags: ['Hair styling', 'Beard grooming'],
     word: 'GROOM',
   },
-  'threading-waxing-care': {
-    file: 'body-care-waxing',
-    alt: '3D character showing a smooth forearm',
-    tags: ['Lipo wax', 'Roll-on waxing'],
-    word: 'SMOOTH',
-  },
 };
 
 export const ServicesSection: React.FC = () => {

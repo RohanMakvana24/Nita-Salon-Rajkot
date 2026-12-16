@@ -213,7 +213,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
           arMode ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-0'
         }`}
       >
-        <img
+        <img loading="lazy" decoding="async"
           src={AR_BRIDAL_SUITE_BACKDROP}
           alt=""
           referrerPolicy="no-referrer"
@@ -422,7 +422,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
               }`}
             >
               {item && (
-                <img
+                <img loading="lazy" decoding="async"
                   key={justChanged ? `${item.key}-${changePulseKey}` : item.key}
                   src={item.thumb}
                   alt={item.name}
@@ -542,7 +542,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
                 className="relative h-full w-full transition-transform duration-500 motion-reduce:transition-none"
                 style={{ transform: zoom, transformOrigin: zoomOrigin }}
               >
-                <img
+                <img loading="lazy" decoding="async"
                   src="/assets/bridals/try-on/model.webp"
                   alt="Bridal model wearing the current look"
                   draggable={false}
@@ -550,7 +550,7 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
                 />
                 {(['draping', 'hair', 'makeup'] as const).map((slot) => (
                   look[slot] && (
-                    <img
+                    <img loading="lazy" decoding="async"
                       key={slot}
                       data-preview-layer={slot}
                       src={`/assets/bridals/try-on/${look[slot]}.webp`}

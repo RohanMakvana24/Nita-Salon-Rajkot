@@ -23,9 +23,9 @@ import {
   buildProductWhatsAppUrl,
 } from './barbershopData';
 
-test('filterServicesByCategory returns all 10 items for "all" and filters subsets accurately', () => {
+test('filterServicesByCategory returns all 9 items for "all" and filters subsets accurately', () => {
   const all = filterServicesByCategory(SERVICE_ITEMS, 'all');
-  assert.equal(all.length, 10);
+  assert.equal(all.length, 9);
 
   const hair = filterServicesByCategory(SERVICE_ITEMS, 'hair');
   assert.equal(hair.length, 4);
@@ -33,7 +33,7 @@ test('filterServicesByCategory returns all 10 items for "all" and filters subset
   assert.ok(hair.every((s) => s.category === 'hair'));
 
   const skin = filterServicesByCategory(SERVICE_ITEMS, 'skin');
-  assert.equal(skin.length, 2);
+  assert.equal(skin.length, 1);
   assert.ok(skin.every((s) => s.category === 'skin'));
 
   const bridal = filterServicesByCategory(SERVICE_ITEMS, 'bridal');
@@ -82,7 +82,8 @@ test('buildHairSalonSchemaJsonLd includes verified Nita’s Salon Rajkot fields 
   const schema = buildHairSalonSchemaJsonLd(BUSINESS_INFO) as Record<string, unknown>;
   assert.equal(schema['@type'], 'HairSalon');
   assert.equal(schema.name, 'Nita’s Salon');
-  assert.equal(schema.telephone, '+91-82828-48453');
+  assert.equal(schema.telephone, '+91-99799-97340');
+  assert.deepEqual(schema.sameAs, ['https://www.instagram.com/nitasalon_official/?hl=en']);
   assert.equal('aggregateRating' in schema, false);
   assert.equal('openingHours' in schema, false);
   assert.equal('priceRange' in schema, false);
@@ -143,7 +144,7 @@ test('filterProductsByCategory and buildProductWhatsAppUrl filter and format sal
   assert.ok(skinProducts.every((p) => p.category === 'skin'));
 
   const waUrl = buildProductWhatsAppUrl(['Matte Molding Hair Clay', 'Moroccan Argan & Rose Hair Elixir']);
-  assert.ok(waUrl.startsWith('https://wa.me/919624396903?text='));
+  assert.ok(waUrl.startsWith('https://wa.me/919979997340?text='));
   assert.ok(decodeURIComponent(waUrl).includes('Matte Molding Hair Clay'));
   assert.ok(decodeURIComponent(waUrl).includes('Moroccan Argan & Rose Hair Elixir'));
 });
