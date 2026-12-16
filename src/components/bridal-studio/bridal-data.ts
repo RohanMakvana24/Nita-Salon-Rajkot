@@ -1,8 +1,6 @@
 export const BRIDE_FRAMES = {
   rest: '/images/bridal-studio/bride_master_rest_1795241165720.webp',
   closed: '/images/bridal-studio/bride_expr_closed_1795241271249.webp',
-  lookLeft: '/images/bridal-studio/bride_expr_look_left_1795241269519.webp',
-  lookRight: '/images/bridal-studio/bride_expr_look_right_1795241270404.webp',
   wink: '/images/bridal-studio/bride_expr_wink_1795241270760.webp',
   laugh: '/images/bridal-studio/bride_expr_laugh_1795241270401.webp',
   shock: '/images/bridal-studio/bride_expr_shock_1795241269199.webp',

@@ -56,6 +56,14 @@ const OUTFIT_FRAME_MAP: Record<BridalOutfitId, BrideFrameKey> = {
   emerald: 'lookEmerald',
 };
 
+const EXPRESSION_FADE_MS = 190;
+const HOVER_EXPRESSION_MS = 450;
+const BLINK_CLOSE_MS = 85;
+const BLINK_HOLD_MS = 35;
+const BLINK_OPEN_MS = 170;
+const CURSOR_ATTENTION_MS = 2800;
+const GAZE_SPEED = 13;
+
 const OUTFIT_ORDER: BridalOutfitId[] = ['olive', 'pastel', 'ivory', 'emerald'];
 
 function tintOliveFabric({ data, width, height }: ImageData) {
@@ -377,8 +385,10 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         precision highp float;
         varying vec2 vUv;
         varying float vS;
-        uniform sampler2D faceA, faceB, beforeTex, outfitTex;
-        uniform vec2 gazeFrames;
+        uniform sampler2D faceA, faceB, beforeTex, outfitTex, lidTex;
+        uniform vec2 expression;
+        uniform vec2 irisShift;
+        uniform float lid;
         uniform float fade;
         uniform float beforeMix;
         uniform float splitMode;
@@ -389,22 +399,74 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         uniform float glowLevel;
         uniform float shimmerPos;
         uniform float timeSec;
+
+        // Open portrait with live eyes. Landmarks are registered to the master frame:
+        // the iris slides rigidly inside the eyelids while the whites stretch around it.
+        vec4 livePortrait(vec2 uv) {
+          vec4 base = texture2D(outfitTex, uv);
+          bool isLeft = uv.x < 0.5;
+          vec2 outerA = isLeft ? vec2(0.4445, 0.2520) : vec2(0.5340, 0.2555);
+          vec2 outerB = isLeft ? vec2(0.4830, 0.2535) : vec2(0.5710, 0.2540);
+          float irisX = isLeft ? 0.4617 : 0.5540;
+          float upper = isLeft ? 0.0055 : 0.0063;
+          float lower = isLeft ? 0.0030 : 0.0025;
+          vec2 zoneMid = isLeft ? vec2(0.4600, 0.2510) : vec2(0.5555, 0.2525);
+          float zone = 1.0 - smoothstep(0.72, 1.0, length((uv - zoneMid) / vec2(0.032, 0.0175)));
+          if (zone <= 0.0) return base;
+
+          float span = outerB.x - outerA.x;
+          float t = clamp((uv.x - outerA.x) / span, 0.0, 1.0);
+          float arch = 4.0 * t * (1.0 - t);
+          float corner = mix(outerA.y, outerB.y, t);
+          float lidTop = corner - upper * arch;
+          float lidBottom = corner + lower * arch;
+
+          float r = 0.0092;
+          float moved = irisX + irisShift.x;
+          float srcX = uv.x - irisShift.x;
+          if (uv.x < moved - r) {
+            srcX = outerA.x + (uv.x - outerA.x) * (irisX - r - outerA.x) / (moved - r - outerA.x);
+          } else if (uv.x > moved + r) {
+            srcX = outerB.x - (outerB.x - uv.x) * (outerB.x - irisX - r) / (outerB.x - moved - r);
+          }
+          float st = clamp((srcX - outerA.x) / span, 0.0, 1.0);
+          float sArch = 4.0 * st * (1.0 - st);
+          float sCorner = mix(outerA.y, outerB.y, st);
+          float srcY = clamp(uv.y - irisShift.y, sCorner - upper * sArch, sCorner + lower * sArch);
+          float inside = smoothstep(lidTop - 0.0004, lidTop + 0.0009, uv.y)
+            * (1.0 - smoothstep(lidBottom - 0.0009, lidBottom + 0.0004, uv.y))
+            * smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.94, 1.0, t));
+          vec4 eye = mix(base, texture2D(outfitTex, vec2(srcX, srcY)), inside);
+
+          // The closed frame's upper lid travels down to its own lash line.
+          if (lid > 0.0) {
+            float q = clamp((uv.x - zoneMid.x) / 0.027, -1.0, 1.0);
+            float lashLine = isLeft
+              ? 0.2588 - 0.0040 * q * q + 0.0002 * q
+              : 0.2606 - 0.0040 * q * q + 0.0010 * q;
+            float lidEdge = mix(lidTop, lashLine, lid);
+            float lift = (lashLine - lidEdge) * smoothstep(0.236, 0.246, uv.y);
+            float covered = 1.0 - smoothstep(mix(0.0002, 0.0035, lid), mix(0.0016, 0.0075, lid), uv.y - lidEdge);
+            float closedMask = zone * covered * smoothstep(0.0, 0.22, lid);
+            eye = mix(eye, texture2D(lidTex, uv + vec2(0.0, lift)), closedMask);
+          }
+          return eye;
+        }
+
         void main() {
           if (vUv.x < 0.0 || vUv.y < 0.0 || vUv.x > 1.0 || vUv.y > 1.0) {
             gl_FragColor = vec4(0.0);
             return;
           }
-          vec4 outfitColor = texture2D(outfitTex,vUv);
+          vec4 outfitColor = livePortrait(vUv);
           // Keep the forehead jewelry, earrings, hair and outfit in the selected look.
           float forehead = smoothstep(0.227, 0.242, vUv.y);
           float faceHalfWidth = mix(0.108, 0.09, smoothstep(0.27, 0.31, vUv.y));
           float faceSides = 1.0 - smoothstep(faceHalfWidth - 0.014, faceHalfWidth, abs(vUv.x - 0.5));
           float jaw = 1.0 - smoothstep(0.80, 1.0, length((vUv - vec2(0.5, 0.293)) / vec2(0.125, 0.103)));
           float expressionZone = forehead * faceSides * jaw;
-          vec2 eyeOffset = (vec2(abs(vUv.x - 0.5), vUv.y) - vec2(0.05, 0.25)) / vec2(0.043, 0.027);
-          float eyeZone = 1.0 - smoothstep(0.65, 1.0, length(eyeOffset));
-          vec4 first = mix(outfitColor, texture2D(faceA, vUv), expressionZone * mix(1.0, eyeZone, gazeFrames.x));
-          vec4 second = mix(outfitColor, texture2D(faceB, vUv), expressionZone * mix(1.0, eyeZone, gazeFrames.y));
+          vec4 first = mix(outfitColor, texture2D(faceA, vUv), expressionZone * expression.x);
+          vec4 second = mix(outfitColor, texture2D(faceB, vUv), expressionZone * expression.y);
           vec4 bridal = mix(first, second, fade);
           vec4 beforeC = texture2D(beforeTex, vUv);
 
@@ -495,7 +557,10 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         faceB: gl.getUniformLocation(program, 'faceB'),
         beforeTex: gl.getUniformLocation(program, 'beforeTex'),
         outfitTex: gl.getUniformLocation(program,'outfitTex'),
-        gazeFrames: gl.getUniformLocation(program, 'gazeFrames'),
+        lidTex: gl.getUniformLocation(program, 'lidTex'),
+        expression: gl.getUniformLocation(program, 'expression'),
+        irisShift: gl.getUniformLocation(program, 'irisShift'),
+        lid: gl.getUniformLocation(program, 'lid'),
         cheekPull: gl.getUniformLocation(program, 'cheekPull'),
         fade: gl.getUniformLocation(program, 'fade'),
         beforeMix: gl.getUniformLocation(program, 'beforeMix'),
@@ -513,6 +578,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       gl.uniform1i(U.faceB, 1);
       gl.uniform1i(U.beforeTex, 2);
       gl.uniform1i(U.outfitTex,3);
+      gl.uniform1i(U.lidTex, 4);
 
       // 72x72 elastic mesh
       const count = M * M;
@@ -858,8 +924,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
 
       function uploadFrame(name: BrideFrameKey, img: HTMLImageElement, captureHitMap = false) {
         if (destroyed) return;
-        const tintFabric =
-          name !== 'before' && (name === 'lookLeft' || name === 'lookRight' || !name.startsWith('look'));
+        const tintFabric = name !== 'before' && !name.startsWith('look');
         const { canvas: cutout, alphaMap: map } = buildCutoutCanvas(img, TEX_W, tintFabric);
         if (captureHitMap && map) alphaMap = map;
         const t = gl.createTexture();
@@ -900,11 +965,12 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       };
 
       interface ActStep {
+        /** 'rest' is the live portrait; any other frame is an expression blended over it. */
         face: BrideFrameKey;
-        fade: number;
         hold: number;
         jolt?: [number, number, number, number, number];
         lean?: [number, number];
+        look?: [number, number];
         call?: (now: number) => void;
       }
 
@@ -945,25 +1011,25 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       const buildAct = (name: string): ActStep[] => {
         if (name === 'flirt') {
           return [
-            { face: 'wink', fade: 70, hold: 560 },
-            { face: 'kiss', fade: 70, hold: 720, call: () => spawnHearts(0.5, 0.32, 5) },
-            { face: 'shy', fade: 70, hold: 900 },
-            { face: 'laugh', fade: 70, hold: 650 },
+            { face: 'wink', hold: 560 },
+            { face: 'kiss', hold: 720, call: () => spawnHearts(0.5, 0.32, 5) },
+            { face: 'shy', hold: 900 },
+            { face: 'laugh', hold: 650 },
           ];
         }
         if (name === 'petals') {
           return [
-            { face: 'starry', fade: 70, hold: 900, call: () => spawnPetals(22) },
-            { face: 'laugh', fade: 70, hold: 950 },
-            { face: 'shy', fade: 70, hold: 650 },
+            { face: 'starry', hold: 900, call: () => spawnPetals(22) },
+            { face: 'laugh', hold: 950 },
+            { face: 'shy', hold: 650 },
           ];
         }
         if (name === 'peek') {
           return [
-            { face: 'lookLeft', fade: 65, hold: 600 },
-            { face: 'lookRight', fade: 65, hold: 650 },
-            { face: 'pout', fade: 65, hold: 750 },
-            { face: 'laugh', fade: 70, hold: 700 },
+            { face: 'rest', hold: 800, look: [-1, 0.1] },
+            { face: 'rest', hold: 850, look: [1, 0.1] },
+            { face: 'pout', hold: 750 },
+            { face: 'laugh', hold: 700 },
           ];
         }
         if (name === 'butterfly') {
@@ -972,7 +1038,6 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           lookAt = () => flyPos;
           const hop = (u: number, v: number, ms: number): ActStep => ({
             face: 'rest',
-            fade: 50,
             hold: ms,
             call: moveFly(u, v, ms * 0.9),
           });
@@ -980,12 +1045,13 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
             hop(0.76, 0.18, 650),
             hop(0.26, 0.24, 680),
             hop(0.5, 0.28, 560),
-            { face: 'shock', fade: 65, hold: 850, jolt: [0.5, 0.28, 0, 0.25, 0.06] },
-            { face: 'laugh', fade: 65, hold: 760, call: moveFly(1.22, 0.04, 680) },
-            { face: 'shy', fade: 70, hold: 650 },
+            { face: 'shock', hold: 850, jolt: [0.5, 0.28, 0, 0.25, 0.06] },
+            { face: 'laugh', hold: 760, call: moveFly(1.22, 0.04, 680) },
+            { face: 'shy', hold: 650 },
           ];
         }
         handTo = [1.15, 0.65];
+        lookAt = () => handTo;
         hand.style.opacity = '1';
         hand.classList.remove('shut');
         const g = (
@@ -996,7 +1062,6 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           grip: false | 'on' | 'pull' | 'off'
         ): ActStep => ({
           face,
-          fade: 70,
           hold: ms,
           call: (now) => {
             moveHand(u, v, ms * 0.8)(now);
@@ -1004,12 +1069,12 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           },
         });
         return [
-          g(0.72, 0.52, 720, 'lookRight', false),
+          g(0.72, 0.52, 720, 'rest', false),
           g(0.72, 0.52, 240, 'shock', 'on'),
           g(0.86, 0.48, 580, 'shock', 'pull'),
           g(0.81, 0.54, 240, 'pout', 'pull'),
           g(1.18, 0.35, 860, 'laugh', 'off'),
-          { face: 'shy', fade: 70, hold: 680 },
+          { face: 'shy', hold: 680 },
         ];
       };
 
@@ -1026,7 +1091,6 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       let zone: Zone | null = null;
       let zoneSince = 0;
       let lastInput = -1e9;
-      let awake = false;
       let pressed = false;
       let downAt = 0;
       let downU = 0;
@@ -1044,12 +1108,22 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       let actT = 0;
       let rotation: string[] = [];
       let nextIdle = 6500;
-      let faceA: BrideFrameKey = 'closed';
-      let faceB: BrideFrameKey = 'closed';
-      let fadeT = 0;
-      let fadeMs = 1;
-      let nextBlink = 0;
-      let blinkUntil = 0;
+      let faceA: BrideFrameKey = 'rest';
+      let faceB: BrideFrameKey = 'rest';
+      let wantedFace: BrideFrameKey = 'rest';
+      let fadeT = -1e9;
+
+      // Eyes: gaze is -1..1 per axis, lidClosed is 0 (open) to 1 (shut)
+      let gazeX = 0;
+      let gazeY = 0;
+      let gazeVX = 0;
+      let gazeVY = 0;
+      let cursorAt = -1e9;
+      let glanceX = 0;
+      let glanceY = 0;
+      let nextGlance = 0;
+      let blinkAt = -1e9;
+      let nextBlink = performance.now() + 1600;
       let leanX = 0;
       let leanY = 0;
       let lvX = 0;
@@ -1062,12 +1136,74 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       let lastScroll = window.scrollY;
       let scrollUntil = 0;
 
-      const show = (n: BrideFrameKey, ms: number, now: number) => {
-        if (!tex[n] || n === faceB) return;
-        faceA = (now - fadeT) / fadeMs > 0.5 ? faceB : faceA;
-        faceB = n;
-        fadeT = now;
-        fadeMs = Math.min(70, Math.max(1, ms));
+      // A new expression waits for the running crossfade, so faces never jump mid-blend.
+      const show = (n: BrideFrameKey) => {
+        if (tex[n]) wantedFace = n;
+      };
+      const updateExpression = (now: number) => {
+        if (wantedFace !== faceB && now - fadeT >= EXPRESSION_FADE_MS) {
+          faceA = faceB;
+          faceB = wantedFace;
+          fadeT = now;
+        }
+        const k = Math.min(1, (now - fadeT) / EXPRESSION_FADE_MS);
+        return k * k * (3 - 2 * k);
+      };
+
+      const lidAt = (ms: number) => {
+        if (ms < 0 || ms >= BLINK_CLOSE_MS + BLINK_HOLD_MS + BLINK_OPEN_MS) return 0;
+        if (ms < BLINK_CLOSE_MS) return Math.sin((ms / BLINK_CLOSE_MS) * Math.PI * 0.5);
+        const opening = (ms - BLINK_CLOSE_MS - BLINK_HOLD_MS) / BLINK_OPEN_MS;
+        return opening <= 0 ? 1 : 0.5 + 0.5 * Math.cos(opening * Math.PI);
+      };
+
+      /** Where the eyes want to be: a scripted prop, the cursor, or a relaxed look at the camera. */
+      const gazeTarget = (now: number): [number, number] => {
+        const scripted = act?.[actI]?.look;
+        if (scripted) return scripted;
+        const point = lookAt ? lookAt() : now - cursorAt < CURSOR_ATTENTION_MS ? [pu, pv] : null;
+        if (point) {
+          const dx = point[0] - 0.5;
+          const dy = point[1] - 0.25;
+          const reach = Math.hypot(dx, dy) + 0.32;
+          const down = now < scrollUntil ? 0.35 : 0;
+          return [(dx / reach) * 1.2, (dy / reach) * 1.2 + down];
+        }
+        if (now < scrollUntil) return [0, 0.6];
+        if (now > nextGlance) {
+          const away = glanceX === 0 && Math.random() < 0.6;
+          glanceX = away ? (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.4) : 0;
+          glanceY = away ? (Math.random() - 0.35) * 0.4 : 0;
+          nextGlance = now + (away ? 700 + Math.random() * 700 : 2200 + Math.random() * 2600);
+        }
+        return [glanceX, glanceY];
+      };
+
+      const updateEyes = (now: number, dt: number) => {
+        if (reduced) return 0;
+        const target = gazeTarget(now);
+        const wantX = Math.max(-1, Math.min(1, target[0]));
+        const wantY = Math.max(-1, Math.min(1, target[1]));
+
+        // People usually blink as they start a large gaze shift
+        if (Math.hypot(wantX - gazeX, wantY - gazeY) > 1.1 && now - blinkAt > 1800) blinkAt = now;
+
+        // Critically damped: quick and smooth, with no overshoot
+        const decay = Math.exp(-GAZE_SPEED * dt);
+        const offX = gazeX - wantX;
+        const offY = gazeY - wantY;
+        const pushX = (gazeVX + GAZE_SPEED * offX) * dt;
+        const pushY = (gazeVY + GAZE_SPEED * offY) * dt;
+        gazeVX = (gazeVX - GAZE_SPEED * pushX) * decay;
+        gazeVY = (gazeVY - GAZE_SPEED * pushY) * decay;
+        gazeX = wantX + (offX + pushX) * decay;
+        gazeY = wantY + (offY + pushY) * decay;
+
+        if (now > nextBlink) {
+          blinkAt = now;
+          nextBlink = now + (Math.random() < 0.12 ? 340 : 2600 + Math.random() * 3000);
+        }
+        return tex.closed ? lidAt(now - blinkAt) : 0;
       };
 
       const endAct = () => {
@@ -1091,7 +1227,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         }
         const stepItem = act[actI];
         actT = now;
-        show(stepItem.face, stepItem.fade, now);
+        show(stepItem.face);
         if (stepItem.jolt) poke(...stepItem.jolt);
         wantLean = stepItem.lean || [0, 0];
         if (stepItem.call) stepItem.call(now);
@@ -1107,10 +1243,6 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
 
       const wake = (now: number) => {
         lastInput = now;
-        if (!awake) {
-          awake = true;
-          nextBlink = now + 1800;
-        }
         nextIdle = 12000 + Math.random() * 6000;
       };
 
@@ -1190,7 +1322,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           const now=performance.now();wake(now);endAct();
           welcomeUntil=now+(reduced?1400:2400);
           moodFace='laugh';moodUntil=welcomeUntil;
-          show('laugh',reduced?1:220,now);
+          show('laugh');
           if(!reduced){spawnPetals(10);triggerShimmer(now);poke(.5,.3,0,.12,.12)}
           wrap.dataset.welcome='smiling';
           onReactionRef.current?.('Welcome to your bridal moment');
@@ -1282,6 +1414,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         [pu, pv] = toUv(e.clientX, e.clientY);
         if (!pressed) speed += Math.hypot(dx, dy) * 0.004;
         wake(now);
+        cursorAt = now;
         if (act && !pressed) endAct();
 
         onBride = solid(pu, pv);
@@ -1415,6 +1548,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       const onPointerLeave = () => {
         zone = null;
         onBride = false;
+        cursorAt = -1e9;
       };
 
       const onScroll = () => {
@@ -1514,7 +1648,6 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           startAct(rotation.shift()!, now);
           lastInput = now;
           nextIdle = 12000 + Math.random() * 6000;
-          if (!awake) wake(now);
         }
 
         const mk = Math.min(1, (now - moveT) / moveMs);
@@ -1549,7 +1682,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
 
         const baseLookFrame = OUTFIT_FRAME_MAP[outfitRef.current];
 
-        let desired: BrideFrameKey | null = baseLookFrame;
+        let desired: BrideFrameKey | null = 'rest';
         if (pressed) {
           desired = null;
         } else if(now<welcomeUntil&&!pressed){
@@ -1560,42 +1693,20 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           desired = moodFace;
         } else if (shake > 0.6) {
           desired = 'laugh';
-        } else if (zone && now - zoneSince > 85) {
+        } else if (zone && now - zoneSince > HOVER_EXPRESSION_MS) {
           if (zone === 'eyeL' || zone === 'eyeR') desired = 'wink';
           else if (zone === 'mouth') desired = 'kiss';
-          else if (zone === 'tikka' && now - zoneSince < 260) desired = 'starry';
         }
 
-        if (desired === baseLookFrame) {
-          if (!awake) {
-            desired = 'closed';
-          } else if (now < blinkUntil) {
-            desired = 'closed';
-          } else if (now < scrollUntil) {
-            desired = 'shy';
-          } else {
-            const targetX = lookAt ? lookAt()[0] - 0.5 : pu - 0.5;
-            if (targetX < -0.12 && tex.lookLeft) desired = 'lookLeft';
-            else if (targetX > 0.12 && tex.lookRight) desired = 'lookRight';
-            else desired = baseLookFrame;
-
-            if (now > nextBlink) {
-              blinkUntil = now + 150;
-              nextBlink = now + 2400 + Math.random() * 3200;
-              desired = 'closed';
-            }
-          }
-        }
-
-        if (desired) {
-          show(desired, desired === 'closed' ? 45 : 70, now);
-        }
+        if (desired) show(desired);
+        const expressionFade = updateExpression(now);
+        const lidClosed = updateEyes(now, dt);
 
         const breezeLean = breezeRef.current ? Math.sin(now * 0.0022) * 0.004 : 0;
         cheekX += ((pullingCheek ? cheekTargetX : 0) - cheekX) * f(24);
         cheekY += ((pullingCheek ? cheekTargetY : 0) - cheekY) * f(24);
-        const tx = (brush?.px ?? 0) * 0.14 + wantLean[0] + breezeLean;
-        const ty = (brush?.py ?? 0) * 0.14 + wantLean[1];
+        const tx = (brush?.px ?? 0) * 0.14 + wantLean[0] + breezeLean + gazeX * 0.003;
+        const ty = (brush?.py ?? 0) * 0.14 + wantLean[1] + gazeY * 0.0018;
         gl.uniform4f(U.cheekPull, cheekU, cheekV, cheekX, cheekY);
         lvX += ((tx - leanX) * 70 - lvX * 8) * dt;
         lvY += ((ty - leanY) * 70 - lvY * 8) * dt;
@@ -1658,18 +1769,18 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
 
         gl.activeTexture(gl.TEXTURE3);
         gl.bindTexture(gl.TEXTURE_2D,tex[baseLookFrame]||tex.rest||null);
-        gl.uniform2f(
-          U.gazeFrames,
-          faceA === 'lookLeft' || faceA === 'lookRight' ? 1 : 0,
-          faceB === 'lookLeft' || faceB === 'lookRight' ? 1 : 0
-        );
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D, tex.closed || tex.rest || null);
+        gl.uniform2f(U.expression, faceA === 'rest' ? 0 : 1, faceB === 'rest' ? 0 : 1);
+        gl.uniform2f(U.irisShift, gazeX * 0.0066, gazeY * (gazeY < 0 ? 0.0013 : 0.0018));
+        gl.uniform1f(U.lid, lidClosed);
         const lightingIdx =
           lightingRef.current === 'golden' ? 1 : lightingRef.current === 'candle' ? 2 : 0;
         const shimmerElapsed = (now - shimmerStart) / 950;
         const shimmerPos =
           shimmerElapsed >= 0 && shimmerElapsed <= 1.2 ? -0.3 + shimmerElapsed * 1.8 : -1.0;
 
-        gl.uniform1f(U.fade, Math.min(1, (now - fadeT) / fadeMs));
+        gl.uniform1f(U.fade, expressionFade);
         gl.uniform1f(U.beforeMix, beforeMixSmooth);
         gl.uniform1f(U.splitMode, compareModeRef.current === 'split' ? 1 : 0);
         gl.uniform1f(U.splitX, splitPosRef.current);
@@ -1700,14 +1811,12 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         rafId = window.requestAnimationFrame(frame);
 
         const otherKeys: BrideFrameKey[] = [
-          'laugh',
           'closed',
+          'laugh',
           'before',
           'lookPastel',
           'lookIvory',
           'lookEmerald',
-          'lookLeft',
-          'lookRight',
           'wink',
           'shock',
           'kiss',
