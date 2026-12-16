@@ -264,11 +264,11 @@ export const NitaSalonMap: React.FC = () => {
                       className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold tracking-wide transition-colors cursor-pointer ${
                         isActive
                           ? isLight
-                            ? 'bg-[#394638] !text-[#F7F5EE]'
-                            : 'bg-[#C9B174] !text-[#181F18]'
+                            ? 'bg-[#394638] text-[#FFFFFF]'
+                            : 'bg-[#C9B174] text-[#181F18]'
                           : isLight
-                            ? 'bg-[#394638]/8 !text-[#2A3429] hover:bg-[#394638]/16'
-                            : 'bg-[#F7F5EE]/10 !text-[#E4E7DC] hover:bg-[#F7F5EE]/18'
+                            ? 'bg-[#394638]/8 text-[#2A3429] hover:bg-[#394638]/16'
+                            : 'bg-[#F7F5EE]/10 text-[#E4E7DC] hover:bg-[#F7F5EE]/18'
                       }`}
                     >
                       {item.label}

@@ -15,6 +15,7 @@ import {
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
+import { SpecialOffersSection } from './components/SpecialOffersSection';
 import { GroomingPackagesSection } from './components/GroomingPackagesSection';
 import { BridalAtelierStudio } from './components/BridalAtelierStudio';
 import { WhyChooseUsSection } from './components/WhyChooseUsSection';
@@ -34,6 +35,7 @@ const SiteSections = memo(function SiteSections() {
   return (
     <>
       <ServicesSection />
+      <SpecialOffersSection />
       <GroomingPackagesSection />
       <BridalAtelierStudio />
       <WhyChooseUsSection />

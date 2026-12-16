@@ -51,6 +51,7 @@ const FOOTER_NAV_GROUPS: FooterNavGroup[] = [
     title: 'Explore',
     links: [
       { label: 'Services', href: '#services' },
+      { label: 'Special Offers', href: '#offers' },
       { label: 'Signature Packages', href: '#packages' },
       { label: 'Our Bridals', href: '#bridals' },
       { label: 'Products', href: '#products' },
@@ -175,8 +176,13 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
   const [serviceFocus, setServiceFocus] = useState<ServiceFocusKey>('hair');
   const [copied, setCopied] = useState(false);
 
-  // Kinetic wordmark pointer proximity & ripple state
+  // Kinetic wordmark pointer proximity, spotlight beam & ripple state
   const [pointerNormX, setPointerNormX] = useState<number | null>(null);
+  const [plaqueSpot, setPlaqueSpot] = useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 50,
+    active: false,
+  });
   const [rippleOrigin, setRippleOrigin] = useState<number | null>(null);
   const [rippleTick, setRippleTick] = useState(0);
 
@@ -450,10 +456,22 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
       if (prefersReducedMotion) return;
       const rect = wordmarkRef.current?.getBoundingClientRect();
       if (!rect) return;
-      setPointerNormX(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)));
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      setPointerNormX(nx);
+      setPlaqueSpot({
+        x: Math.round(nx * 100),
+        y: Math.round(ny * 100),
+        active: true,
+      });
     },
     [prefersReducedMotion]
   );
+
+  const handleWordmarkLeave = useCallback(() => {
+    setPointerNormX(null);
+    setPlaqueSpot((prev) => ({ ...prev, active: false }));
+  }, []);
 
   const rippleTimerRef = useRef<number | null>(null);
 
@@ -752,79 +770,126 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
           </button>
         </div>
 
-        {/* Kinetic Interactive 3D Wordmark Stage */}
+        {/* Illuminated Couture Velvet Marquee Wordmark Stage */}
         <div
           ref={wordmarkRef}
           className="js-footer__stage"
+          data-ambience={ambience}
           onPointerMove={handleWordmarkMove}
-          onPointerLeave={() => setPointerNormX(null)}
+          onPointerLeave={handleWordmarkLeave}
         >
-          <div className="js-footer__wordmark" role="group" aria-label="Interactive Nita’s Salon wordmark">
-            {WORDMARK_TOKENS.map((char, idx) => {
-              if (char === ' ') {
-                return <span key={`space-${idx}`} className="js-footer__word-gap" aria-hidden="true" />;
-              }
+          <div className="js-footer__plaque">
+            {/* Inner architectural gold hairline frame */}
+            <div className="js-footer__plaque-frame" aria-hidden="true" />
 
-              const tokenNorm = idx / (WORDMARK_TOKENS.length - 1);
-              const dist = pointerNormX === null ? 1 : Math.abs(pointerNormX - tokenNorm);
-              const influence = pointerNormX === null ? 0 : Math.max(0, 1 - dist * 3.4);
-              const liftY = -influence * 22;
-              const tiltX = influence * 14;
-              const tiltY = pointerNormX === null ? 0 : (tokenNorm - pointerNormX) * 26 * influence;
-              const scale = 1 + influence * 0.08;
+            {/* Interactive specular champagne spotlight following pointer */}
+            <div
+              aria-hidden="true"
+              className="js-footer__plaque-glow"
+              style={{
+                opacity: plaqueSpot.active ? 1 : 0.45,
+                background: `radial-gradient(460px circle at ${plaqueSpot.x}% ${plaqueSpot.y}%, var(--jf-plaque-glow), transparent 68%)`,
+              }}
+            />
 
-              const isRippling = rippleOrigin !== null;
-              const rippleDistance = isRippling ? Math.abs(idx - rippleOrigin) : 0;
+            {/* Top Couture Calligraphy Flourish */}
+            <div className="js-footer__plaque-top" aria-hidden="true">
+              <span className="js-footer__plaque-rule" />
+              <span className="js-footer__plaque-script">The Ladies Atelier</span>
+              <span className="js-footer__plaque-rule" />
+            </div>
 
-              return (
-                <motion.button
-                  key={`${char}-${idx}`}
-                  type="button"
-                  data-lit={influence > 0.45 || (isRippling && rippleDistance <= 2)}
-                  aria-label={`Animate letter ${char}`}
-                  className="js-footer__letter-btn"
-                  onClick={() => handleLetterClick(idx)}
-                  animate={
-                    prefersReducedMotion
-                      ? undefined
-                      : isRippling
+            {/* Monumental Engraved Cinzel Interactive Wordmark */}
+            <div
+              className="js-footer__wordmark"
+              role="group"
+              aria-label="Interactive Nita’s Salon wordmark"
+            >
+              {WORDMARK_TOKENS.map((char, idx) => {
+                if (char === ' ') {
+                  return <span key={`space-${idx}`} className="js-footer__word-gap" aria-hidden="true" />;
+                }
+
+                const tokenNorm = idx / (WORDMARK_TOKENS.length - 1);
+                const dist = pointerNormX === null ? 1 : Math.abs(pointerNormX - tokenNorm);
+                const influence = pointerNormX === null ? 0 : Math.max(0, 1 - dist * 3.2);
+                const liftY = -influence * 18;
+                const tiltX = influence * 10;
+                const tiltY = pointerNormX === null ? 0 : (tokenNorm - pointerNormX) * 18 * influence;
+                const scale = 1 + influence * 0.065;
+
+                const isRippling = rippleOrigin !== null;
+                const rippleDistance = isRippling ? Math.abs(idx - rippleOrigin) : 0;
+                const isLit = influence > 0.4 || (isRippling && rippleDistance <= 2);
+
+                return (
+                  <motion.button
+                    key={`${char}-${idx}`}
+                    type="button"
+                    data-lit={isLit}
+                    aria-label={`Animate letter ${char}`}
+                    className="js-footer__letter-btn"
+                    onClick={() => handleLetterClick(idx)}
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : isRippling
+                          ? {
+                              y: liftY - Math.max(0, 22 - rippleDistance * 4),
+                              rotateX: tiltX + 10,
+                              rotateY: tiltY,
+                              scale: scale * (1 + Math.max(0, 0.09 - rippleDistance * 0.018)),
+                            }
+                          : {
+                              y: liftY,
+                              rotateX: tiltX,
+                              rotateY: tiltY,
+                              scale,
+                            }
+                    }
+                    transition={
+                      isRippling
                         ? {
-                            y: liftY - Math.max(0, 26 - rippleDistance * 4.5),
-                            rotateX: tiltX + 12,
-                            rotateY: tiltY,
-                            scale: scale * (1 + Math.max(0, 0.1 - rippleDistance * 0.02)),
+                            type: 'spring',
+                            stiffness: 360,
+                            damping: 18,
+                            delay: rippleDistance * 0.038,
                           }
                         : {
-                            y: liftY,
-                            rotateX: tiltX,
-                            rotateY: tiltY,
-                            scale,
+                            type: 'spring',
+                            stiffness: 300,
+                            damping: 24,
                           }
-                  }
-                  transition={
-                    isRippling
-                      ? {
-                          type: 'spring',
-                          stiffness: 380,
-                          damping: 18,
-                          delay: rippleDistance * 0.04,
-                        }
-                      : {
-                          type: 'spring',
-                          stiffness: 320,
-                          damping: 22,
-                        }
-                  }
-                  data-ripple={rippleTick}
-                >
-                  {char}
-                </motion.button>
-              );
-            })}
+                    }
+                    data-ripple={rippleTick}
+                  >
+                    <span className="js-footer__letter-glyph">{char}</span>
+                    {isRippling && rippleDistance === 0 && !prefersReducedMotion && (
+                      <motion.span
+                        key={`ring-${rippleTick}`}
+                        aria-hidden="true"
+                        className="js-footer__letter-ring"
+                        initial={{ scale: 0.35, opacity: 0.9 }}
+                        animate={{ scale: 2.35, opacity: 0 }}
+                        transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
+                      />
+                    )}
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Bottom Architectural Address & Quiet Interactive Prompt */}
+            <div className="js-footer__plaque-foot">
+              <span className="js-footer__plaque-loc">
+                Nita’s Building · Kotecha Chowk · Rajkot 360007
+              </span>
+              <span className="js-footer__plaque-sep" aria-hidden="true">·</span>
+              <span className="js-footer__stage-hint">
+                Glide or tap any letter for a golden wave
+              </span>
+            </div>
           </div>
-          <p className="js-footer__stage-hint">
-            Move across or tap any letter for a ripple wave
-          </p>
         </div>
       </div>
     </footer>

@@ -143,10 +143,10 @@ const TestimonialCard = ({
             <div
               aria-hidden="true"
               className={cn(
-                'flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold tracking-[0.06em]',
+                'flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold tracking-[0.06em] text-[#FFFFFF]',
                 isLight
-                  ? 'bg-[#394638] text-[#F7F5EE]'
-                  : 'bg-[#737B4C] text-[#FFFFFF] border border-[#B9A36A]/35'
+                  ? 'bg-[#394638]'
+                  : 'bg-[#737B4C] border border-[#B9A36A]/35'
               )}
             >
               {getInitials(testimonial.name)}
