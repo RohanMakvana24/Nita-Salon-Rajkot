@@ -1,0 +1,219 @@
+.screen {
+  position: fixed;
+  animation: dismiss .5s 2.5s ease-out forwards;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  color: #f7e8be;
+  background:
+    radial-gradient(ellipse at center, #334938 0%, #172e25 47%, #081813 100%);
+}
+
+.strands {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: drift 3s ease-out both;
+}
+
+.signature {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(74vw, 390px, 80vh);
+  text-align: center;
+}
+
+.mirror {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #e7cc8f40;
+  background: radial-gradient(circle at 40% 32%, #fce5ac1c, transparent 65%);
+  box-shadow: 0 0 65px #e8bb6514, inset 0 0 24px #fff2cd0a;
+  animation: bloom 1s cubic-bezier(.2,.8,.25,1) both;
+}
+
+.orbit {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 20%, #d2b577 86%, #fff7d8);
+  mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), black calc(100% - 1px));
+  animation: turn 1.7s linear infinite;
+}
+
+.mirror::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: radial-gradient(circle at 50% 5px, #fffce2 1px, #fdd08099 3px, transparent 6px);
+  animation: turn 1.7s linear infinite;
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid #ffe7aa99;
+  box-shadow: 0 0 18px #ffd38250, inset 0 0 25px #ffc65940;
+  animation: ripple 1.55s ease-out infinite both;
+}
+
+.spark {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 3px;
+  transform-origin: bottom;
+  animation: scatter 1.6s ease-out infinite both;
+}
+
+.spark::after {
+  content: '';
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff2c4;
+  box-shadow: 0 0 5px #ffda85, 0 0 12px #e7a440;
+}
+
+.spark:nth-child(5n)::after {
+  width: 16px;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+@keyframes scatter {
+  0% { transform: scale(.28); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: scale(1) rotate(18deg); opacity: 0; }
+}
+
+@keyframes ripple {
+  0% { opacity: 0; transform: scale(.92); }
+  20% { opacity: .85; }
+  100% { opacity: 0; transform: scale(2.35); }
+}
+
+.emblem, .wordmark {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Both crops use the original transparent 2172 × 724 brand lockup. */
+.signature img {
+  position: absolute;
+  max-width: none;
+  filter: brightness(0) invert(94%) sepia(28%) saturate(460%) hue-rotate(333deg);
+}
+
+.emblem {
+  width: 63%;
+  aspect-ratio: 1;
+}
+
+.emblem img {
+  width: 866%;
+  left: -137%;
+  top: -94%;
+}
+
+.wordmark {
+  margin-top: 8%;
+  width: 100%;
+  aspect-ratio: 8.5;
+  animation: unveil 1s .18s cubic-bezier(.3,.7,.2,1) both;
+}
+
+.wordmark img {
+  width: 182%;
+  top: -204%;
+  left: -53.5%;
+  filter: brightness(0) invert(96%) sepia(8%);
+}
+
+.signature p, .skip {
+  font-size: clamp(9px, 1.2vw, 11px);
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+
+.signature p {
+  margin-top: 5%;
+  color: #e1c995;
+  animation: rise .65s .56s both;
+}
+
+.skip {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 14px;
+  cursor: pointer;
+  color: #e1d9c4;
+  letter-spacing: .18em;
+}
+
+.skip span {
+  margin-left: 6px;
+  font-size: 16px;
+}
+
+@keyframes dismiss {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes turn {
+  from { transform: rotate(-330deg); }
+  to { transform: rotate(30deg); }
+}
+
+@keyframes drift {
+  from { opacity: 0; transform: scale(1.08) rotate(-2deg); }
+  to { transform: scale(1.02) rotate(0); }
+}
+
+@keyframes bloom {
+  from { opacity: 0; transform: scale(.65); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes unveil {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 560px) {
+  .strands {
+    left: -20%;
+    width: 140%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark, .halo {
+    display: none;
+  }
+
+  .screen, .screen *, .screen *::after {
+    animation: none !important;
+  }
+
+  .screen {
+    display: none;
+  }
+}
