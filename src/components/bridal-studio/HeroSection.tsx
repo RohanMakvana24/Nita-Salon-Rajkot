@@ -80,6 +80,12 @@ export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps
     timerRef.current = window.setTimeout(() => setReactionNote(null), 2600);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
   const activeOutfit = BRIDAL_OUTFITS.find((o) => o.id === outfit) ?? BRIDAL_OUTFITS[0];
   const activeLighting = LIGHTING_OPTIONS.find((l) => l.id === lighting) ?? LIGHTING_OPTIONS[0];
 
@@ -575,6 +581,7 @@ export function HeroSection({ onOpenContact, revealToken = 0 }: HeroSectionProps
               onClick={() => {
                 setGlowTrailOn((prev) => {
                   const next = !prev;
+                  if (next) brideRef.current?.triggerSparkle();
                   announceReaction(next ? 'Gold stardust cursor trail on' : 'Stardust trail off');
                   return next;
                 });
