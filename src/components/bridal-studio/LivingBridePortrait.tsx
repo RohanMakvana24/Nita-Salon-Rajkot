@@ -1139,6 +1139,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
       // A new expression waits for the running crossfade, so faces never jump mid-blend.
       const show = (n: BrideFrameKey) => {
         if (tex[n]) wantedFace = n;
+        else wantedFace = tex.laugh && (n === 'starry' || n === 'wink' || n === 'kiss') ? 'laugh' : 'rest';
       };
       const updateExpression = (now: number) => {
         if (wantedFace !== faceB && now - fadeT >= EXPRESSION_FADE_MS) {
@@ -1291,6 +1292,9 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         const dx = (cardW - targetW) / 2;
         const dy = 24;
         ctx.drawImage(canvas, sx0, sy0, sw, sh, dx, dy, targetW, targetH);
+        if (fxCanvas.width > 0 && fxCanvas.height > 0) {
+          ctx.drawImage(fxCanvas, 0, 0, fxCanvas.width, fxCanvas.height, dx, dy, targetW, targetH);
+        }
 
         // Clean luxury Polaroid footer strip
         ctx.fillStyle = '#F7F5EE';
@@ -1423,7 +1427,14 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           zone = z;
           zoneSince = now;
         }
-        wrap.style.cursor = pressed ? 'grabbing' : onBride ? 'grab' : '';
+        wrap.style.cursor =
+          pressed && pullingCheek
+            ? 'grabbing'
+            : z === 'cheek'
+            ? 'grab'
+            : onBride
+            ? 'pointer'
+            : '';
 
         if (glowTrailRef.current && pu > -0.1 && pu < 1.1 && pv > -0.1 && pv < 1.1 && now - lastDustAt > 24) {
           lastDustAt = now;
@@ -1479,7 +1490,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         const wasCheekPull = pullingCheek;
         pullingCheek = false;
         pressed = false;
-        wrap.style.cursor = onBride ? 'grab' : '';
+        wrap.style.cursor = zone === 'cheek' ? 'grab' : onBride ? 'pointer' : '';
 
         if (e.type === 'pointercancel') return;
         if (dragDistance >= 0.018 || held >= 380) {
@@ -1492,7 +1503,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           spawnPetals(24, downU, downV);
           moodFace = 'laugh';
           moodUntil = now + 1700;
-          poke(downU, downV, 0, 0.55, 0.14);
+          poke(0.5, 0.3, 0, 0.28, 0.12);
           onReactionRef.current?.('Petal burst celebration!');
           return;
         }
@@ -1504,7 +1515,8 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           const meta = BRIDAL_OUTFITS.find((o) => o.id === nextOutfit);
           outfitRef.current = nextOutfit;
           onOutfitCycleRef.current?.(nextOutfit);
-          poke(downU, downV, 0.3, -0.15, 0.22);
+          poke(0.28, 0.55, -0.07, 0.025, 0.15);
+          poke(0.72, 0.55, 0.07, 0.025, 0.15);
           triggerShimmer(now);
           onReactionRef.current?.(`Couture drape: ${meta?.label ?? nextOutfit}`);
           return;
@@ -1685,8 +1697,8 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         let desired: BrideFrameKey | null = 'rest';
         if (pressed) {
           desired = null;
-        } else if(now<welcomeUntil&&!pressed){
-          desired='laugh';
+        } else if (now < welcomeUntil && !pressed) {
+          desired = 'laugh';
         } else if (act) {
           desired = null;
         } else if (moodFace && now < moodUntil) {
@@ -1694,8 +1706,9 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         } else if (shake > 0.6) {
           desired = 'laugh';
         } else if (zone && now - zoneSince > HOVER_EXPRESSION_MS) {
-          if (zone === 'eyeL' || zone === 'eyeR') desired = 'wink';
-          else if (zone === 'mouth') desired = 'kiss';
+          const hoverAge = now - zoneSince - HOVER_EXPRESSION_MS;
+          if ((zone === 'eyeL' || zone === 'eyeR') && hoverAge < 900) desired = 'wink';
+          else if (zone === 'mouth' && hoverAge < 950) desired = 'kiss';
         }
 
         if (desired) show(desired);
@@ -1813,27 +1826,31 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
         const otherKeys: BrideFrameKey[] = [
           'closed',
           'laugh',
+          'shy',
           'before',
+          'wink',
+          'kiss',
+          'starry',
           'lookPastel',
           'lookIvory',
           'lookEmerald',
-          'wink',
           'shock',
-          'kiss',
-          'shy',
           'pout',
-          'starry',
         ];
-        // Give input and painting a turn between CPU-intensive cutouts.
-        for (const key of otherKeys) {
+        // Pre-fetch all frames concurrently, then yield briefly between CPU cutouts.
+        const prefetched = otherKeys.map((key) => ({
+          key,
+          promise: loadImage(BRIDE_FRAMES[key]),
+        }));
+        for (const { key, promise } of prefetched) {
           if (destroyed) return;
-          const img = await loadImage(BRIDE_FRAMES[key]);
+          const img = await promise;
           if (!img || destroyed) continue;
           await new Promise<void>((resolve) => {
             if (window.requestIdleCallback) {
-              window.requestIdleCallback(() => resolve(), { timeout: 300 });
+              window.requestIdleCallback(() => resolve(), { timeout: 120 });
             } else {
-              window.setTimeout(resolve, 32);
+              window.setTimeout(resolve, 16);
             }
           });
           if (!destroyed) uploadFrame(key, img);

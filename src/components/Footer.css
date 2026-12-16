@@ -525,84 +525,117 @@ html[data-theme="dark"] .js-footer__cta:hover {
 }
 
 /* ==========================================================================
-   Illuminated Couture Velvet Marquee Wordmark Stage ("NITA’S SALON")
+   Full-Width Monumental Interactive Sculpted Wordmark ("NITA’S SALON")
    ========================================================================== */
 
 .js-footer__stage {
-  --jf-plaque-top: #223022;
-  --jf-plaque-mid: #19241A;
-  --jf-plaque-bot: #111912;
-  --jf-plaque-border: rgba(214, 192, 138, 0.34);
-  --jf-plaque-glow: rgba(214, 192, 138, 0.24);
-  --jf-gold-hi: #FFF7DF;
-  --jf-gold-mid: #DEC486;
-  --jf-gold-lo: #A4864A;
+  --jf-plaque-glow: rgba(185, 163, 106, 0.28);
+  --jf-base-grad: linear-gradient(
+    180deg,
+    #FBF9F2 0%,
+    #E6D5AC 48%,
+    #C1A362 84%,
+    #8E723C 100%
+  );
+  --jf-sheen-grad: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FFF2C9 42%,
+    #E6C57B 82%,
+    #AE8941 100%
+  );
+  --jf-base-shadow: drop-shadow(0 5px 0 rgba(10, 14, 10, 0.68)) drop-shadow(0 18px 28px rgba(0, 0, 0, 0.54));
+  --jf-script-color: #DEC486;
 
   position: relative;
-  padding: clamp(24px, 3.2vw, 38px) 0 clamp(28px, 3.8vw, 44px);
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 48px) clamp(12px, 2.5vw, 32px) clamp(28px, 4vw, 46px);
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
 
+html[data-theme="light"] .js-footer__stage {
+  --jf-plaque-glow: rgba(185, 163, 106, 0.34);
+  --jf-base-grad: linear-gradient(
+    180deg,
+    #222B22 0%,
+    #394638 48%,
+    #606946 86%,
+    #8B7C4B 100%
+  );
+  --jf-sheen-grad: linear-gradient(
+    180deg,
+    #394638 0%,
+    #8A713B 42%,
+    #C9A65B 78%,
+    #E5C883 100%
+  );
+  --jf-base-shadow: drop-shadow(0 4px 0 rgba(34, 36, 32, 0.14)) drop-shadow(0 16px 26px rgba(34, 36, 32, 0.18));
+  --jf-script-color: #737B4C;
+}
+
 .js-footer__stage[data-ambience="champagne"] {
-  --jf-plaque-top: #2B241A;
-  --jf-plaque-mid: #201A13;
-  --jf-plaque-bot: #16110C;
-  --jf-plaque-border: rgba(235, 209, 148, 0.42);
-  --jf-plaque-glow: rgba(235, 209, 148, 0.28);
-  --jf-gold-hi: #FFF9E8;
-  --jf-gold-mid: #E8CE8E;
-  --jf-gold-lo: #B59250;
+  --jf-plaque-glow: rgba(235, 209, 148, 0.34);
+  --jf-base-grad: linear-gradient(
+    180deg,
+    #FFF8E6 0%,
+    #E8CE8E 50%,
+    #B6924E 88%,
+    #86672F 100%
+  );
+  --jf-script-color: #E8CE8E;
+}
+
+html[data-theme="light"] .js-footer__stage[data-ambience="champagne"] {
+  --jf-base-grad: linear-gradient(
+    180deg,
+    #4E3E22 0%,
+    #836634 48%,
+    #B3904D 86%,
+    #CEB070 100%
+  );
+  --jf-sheen-grad: linear-gradient(
+    180deg,
+    #70572A 0%,
+    #C49D4E 50%,
+    #EFD38B 100%
+  );
+  --jf-script-color: #8A6D38;
 }
 
 .js-footer__stage[data-ambience="umber"] {
-  --jf-plaque-top: #2F211B;
-  --jf-plaque-mid: #231813;
-  --jf-plaque-bot: #17100C;
-  --jf-plaque-border: rgba(217, 174, 128, 0.38);
-  --jf-plaque-glow: rgba(217, 158, 108, 0.26);
-  --jf-gold-hi: #FFF3E4;
-  --jf-gold-mid: #DFB587;
-  --jf-gold-lo: #9E6E46;
+  --jf-plaque-glow: rgba(217, 158, 108, 0.32);
+  --jf-base-grad: linear-gradient(
+    180deg,
+    #FFF1E4 0%,
+    #DFB587 50%,
+    #A36F46 88%,
+    #764C2C 100%
+  );
+  --jf-script-color: #DFB587;
 }
 
-.js-footer__plaque {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(30px, 4.4vw, 56px) clamp(18px, 3.5vw, 44px) clamp(24px, 3.4vw, 38px);
-  border-radius: 26px;
-  border: 1px solid var(--jf-plaque-border);
-  background:
-    radial-gradient(120% 85% at 50% 0%, var(--jf-plaque-top) 0%, var(--jf-plaque-mid) 56%, var(--jf-plaque-bot) 100%);
-  box-shadow:
-    0 28px 64px -26px rgba(10, 14, 10, 0.56),
-    inset 0 1px 0 rgba(255, 248, 230, 0.14),
-    inset 0 -18px 40px rgba(0, 0, 0, 0.28);
-  perspective: 1200px;
-  transition: background 0.45s ease, border-color 0.35s ease;
+html[data-theme="light"] .js-footer__stage[data-ambience="umber"] {
+  --jf-base-grad: linear-gradient(
+    180deg,
+    #3E281C 0%,
+    #6B4732 48%,
+    #94674B 86%,
+    #BD8E6C 100%
+  );
+  --jf-sheen-grad: linear-gradient(
+    180deg,
+    #68432E 0%,
+    #B57A54 50%,
+    #E2AD86 100%
+  );
+  --jf-script-color: #79543C;
 }
 
-html[data-theme="light"] .js-footer__plaque {
-  box-shadow:
-    0 26px 56px -24px rgba(34, 36, 32, 0.34),
-    inset 0 1px 0 rgba(255, 248, 230, 0.18),
-    inset 0 -16px 36px rgba(0, 0, 0, 0.24);
-}
-
-.js-footer__plaque-frame {
-  position: absolute;
-  inset: 12px;
-  border-radius: 18px;
-  border: 1px solid rgba(226, 203, 146, 0.18);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.js-footer__plaque-glow {
+.js-footer__stage-bloom {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -610,16 +643,17 @@ html[data-theme="light"] .js-footer__plaque {
   transition: opacity 0.35s ease;
 }
 
-/* Top Calligraphy Signature Header */
-.js-footer__plaque-top {
+/* Subtle Top Signature Rule & Whisper Readout */
+.js-footer__stage-header {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(12px, 2.2vw, 26px);
-  width: min(100%, 520px);
-  margin-bottom: clamp(10px, 1.8vw, 18px);
+  gap: clamp(12px, 2.4vw, 28px);
+  width: min(100%, 640px);
+  min-height: 34px;
+  margin: 0 auto clamp(6px, 1.2vw, 14px);
 }
 
 .js-footer__plaque-rule {
@@ -628,7 +662,7 @@ html[data-theme="light"] .js-footer__plaque {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(226, 203, 146, 0.52) 50%,
+    var(--jf-line-strong) 50%,
     transparent 100%
   );
 }
@@ -639,12 +673,22 @@ html[data-theme="light"] .js-footer__plaque {
   font-weight: 400;
   line-height: 1;
   letter-spacing: 0.02em;
-  color: var(--jf-gold-mid);
+  color: var(--jf-script-color);
   white-space: nowrap;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
 }
 
-/* Monumental Interactive Engraved Wordmark */
+.js-footer__stage-whisper {
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(12px, 1.3vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--jf-script-color);
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Giant Full-Bleed Interactive Sculpted Wordmark */
 .js-footer__wordmark {
   position: relative;
   z-index: 2;
@@ -652,19 +696,22 @@ html[data-theme="light"] .js-footer__plaque {
   align-items: baseline;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: clamp(1px, 0.55vw, 9px);
+  gap: clamp(2px, 0.55vw, 9px);
   width: 100%;
-  padding-block: 6px;
+  padding-block: clamp(8px, 1.6vw, 20px);
+  perspective: 1200px;
   transform-style: preserve-3d;
 }
 
 .js-footer__word-gap {
-  width: clamp(10px, 2.4vw, 36px);
+  width: clamp(10px, 2.6vw, 40px);
   flex-shrink: 0;
 }
 
 .js-footer__letter-btn {
   position: relative;
+  display: inline-grid;
+  place-items: center;
   padding: 0;
   border: 0;
   background: transparent;
@@ -674,102 +721,96 @@ html[data-theme="light"] .js-footer__plaque {
   outline: none;
 }
 
-.js-footer__letter-glyph {
+.js-footer__letter-base,
+.js-footer__letter-sheen {
+  grid-area: 1 / 1;
   display: inline-block;
-  font-family: 'Cinzel', Georgia, serif;
-  font-weight: 700;
-  font-size: clamp(24px, 7.6vw, 122px);
-  line-height: 0.96;
-  letter-spacing: 0.015em;
-  background-image: linear-gradient(
-    180deg,
-    #FBF9F2 0%,
-    #EDE5D2 44%,
-    var(--jf-gold-mid) 78%,
-    var(--jf-gold-lo) 100%
-  );
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-weight: 900;
+  font-size: clamp(38px, 12.1vw, 188px);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+}
+
+.js-footer__letter-base {
+  background-image: var(--jf-base-grad);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
-  transition: filter 0.24s ease, transform 0.24s ease;
+  filter: var(--jf-base-shadow);
 }
 
-.js-footer__letter-btn:hover .js-footer__letter-glyph,
-.js-footer__letter-btn[data-lit="true"] .js-footer__letter-glyph {
-  background-image: linear-gradient(
-    180deg,
-    #FFFFFF 0%,
-    var(--jf-gold-hi) 38%,
-    var(--jf-gold-mid) 74%,
-    var(--jf-gold-lo) 100%
-  );
-  filter:
-    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.52))
-    drop-shadow(0 0 22px var(--jf-plaque-glow));
+.js-footer__letter-sheen {
+  background-image: var(--jf-sheen-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px var(--jf-plaque-glow));
+  transition: opacity 0.2s ease;
+  pointer-events: none;
 }
 
 .js-footer__letter-ring {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(32px, 5vw, 68px);
-  height: clamp(32px, 5vw, 68px);
-  margin-left: calc(clamp(32px, 5vw, 68px) * -0.5);
-  margin-top: calc(clamp(32px, 5vw, 68px) * -0.5);
+  width: clamp(44px, 7vw, 108px);
+  height: clamp(44px, 7vw, 108px);
+  margin-left: calc(clamp(44px, 7vw, 108px) * -0.5);
+  margin-top: calc(clamp(44px, 7vw, 108px) * -0.5);
   border-radius: 999px;
-  border: 1.5px solid var(--jf-gold-mid);
+  border: 1.5px solid var(--jf-accent);
   pointer-events: none;
 }
 
-/* Bottom Architectural Coordinates & Hint */
-.js-footer__plaque-foot {
+/* Interactive Controls Bar Below Giant Text */
+.js-footer__stage-controls {
   position: relative;
   z-index: 2;
-  margin-top: clamp(14px, 2vw, 22px);
+  margin-top: clamp(10px, 1.5vw, 18px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 12px;
-  text-align: center;
-}
-
-.js-footer__plaque-loc {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--jf-gold-mid);
-}
-
-.js-footer__plaque-sep {
-  color: rgba(226, 203, 146, 0.45);
+  gap: 10px 20px;
 }
 
 .js-footer__stage-hint {
   margin: 0;
-  color: #C8D0BE;
+  color: var(--jf-muted);
   font-size: 12.5px;
   letter-spacing: 0.01em;
 }
 
+.js-footer__stage-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--jf-line);
+  background: var(--jf-pill-bg);
+  color: var(--jf-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.js-footer__stage-action-btn:hover {
+  border-color: var(--jf-accent);
+  color: var(--jf-accent);
+}
+
 @media (max-width: 640px) {
-  .js-footer__plaque {
-    border-radius: 20px;
-    padding: 26px 14px 22px;
+  .js-footer__stage-whisper {
+    white-space: normal;
   }
-  .js-footer__plaque-frame {
-    inset: 8px;
-    border-radius: 14px;
-  }
-  .js-footer__plaque-sep {
-    display: none;
-  }
-  .js-footer__plaque-foot {
+  .js-footer__stage-controls {
     flex-direction: column;
-    gap: 5px;
+    gap: 10px;
   }
 }
 

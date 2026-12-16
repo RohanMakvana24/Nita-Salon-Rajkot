@@ -155,6 +155,20 @@ const AMBIENCE_PRESETS: {
 
 const WORDMARK_TOKENS = ['N', 'I', 'T', 'A', '’', 'S', ' ', 'S', 'A', 'L', 'O', 'N'];
 
+const LETTER_WHISPERS: Record<number, string> = {
+  0: 'Nita’s Building · Kotecha Chowk, Rajkot',
+  1: 'Illuminating Hydra & Glass-Skin Facials',
+  2: 'Tailored Layers, Bob Cuts & Bouncy Blow-Dries',
+  3: 'Artisanal HD & Airbrush Bridal Artistry',
+  4: 'Crafted Exclusively for Women Since Day One',
+  5: 'Silk Keratin & Organic Nanoplastia Smoothing',
+  7: 'Seasonal Festive Combos & Privilege Passes',
+  8: 'Amino Bond Repair & Botanical Scalp Rituals',
+  9: 'Luxe Gel Nail Extensions & Custom Nail Art',
+  10: 'Organic De-Tanning & Rose-Quartz Drainage',
+  11: 'New-Guest Kotecha Welcome Experiences',
+};
+
 interface Mote {
   x: number;
   y: number;
@@ -176,15 +190,19 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
   const [serviceFocus, setServiceFocus] = useState<ServiceFocusKey>('hair');
   const [copied, setCopied] = useState(false);
 
-  // Kinetic wordmark pointer proximity, spotlight beam & ripple state
+  // Kinetic wordmark pointer proximity, spotlight bloom & domino spin-flip wave state
   const [pointerNormX, setPointerNormX] = useState<number | null>(null);
-  const [plaqueSpot, setPlaqueSpot] = useState<{ x: number; y: number; active: boolean }>({
+  const [wordmarkSpot, setWordmarkSpot] = useState<{ x: number; y: number; active: boolean }>({
     x: 50,
     y: 50,
     active: false,
   });
   const [rippleOrigin, setRippleOrigin] = useState<number | null>(null);
   const [rippleTick, setRippleTick] = useState(0);
+  const [flipCounts, setFlipCounts] = useState<number[]>(() =>
+    Array.from({ length: WORDMARK_TOKENS.length }, () => 0)
+  );
+  const [activeWhisperIndex, setActiveWhisperIndex] = useState<number | null>(null);
 
   // Smooth spring values for footer spotlight
   const spotX = useMotionValue(50);
@@ -459,7 +477,7 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
       const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
       setPointerNormX(nx);
-      setPlaqueSpot({
+      setWordmarkSpot({
         x: Math.round(nx * 100),
         y: Math.round(ny * 100),
         active: true,
@@ -470,22 +488,31 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
 
   const handleWordmarkLeave = useCallback(() => {
     setPointerNormX(null);
-    setPlaqueSpot((prev) => ({ ...prev, active: false }));
+    setWordmarkSpot((prev) => ({ ...prev, active: false }));
   }, []);
 
   const rippleTimerRef = useRef<number | null>(null);
 
-  const handleLetterClick = useCallback((index: number) => {
-    setRippleOrigin(index);
-    setRippleTick((n) => n + 1);
-    if (rippleTimerRef.current) {
-      window.clearTimeout(rippleTimerRef.current);
-    }
-    rippleTimerRef.current = window.setTimeout(() => {
-      setRippleOrigin(null);
-      rippleTimerRef.current = null;
-    }, 820);
-  }, []);
+  const handleLetterClick = useCallback(
+    (index: number) => {
+      setRippleOrigin(index);
+      setRippleTick((n) => n + 1);
+      setActiveWhisperIndex(index);
+
+      if (!prefersReducedMotion) {
+        setFlipCounts((prev) => prev.map((count) => count + 1));
+      }
+
+      if (rippleTimerRef.current) {
+        window.clearTimeout(rippleTimerRef.current);
+      }
+      rippleTimerRef.current = window.setTimeout(() => {
+        setRippleOrigin(null);
+        rippleTimerRef.current = null;
+      }, 980);
+    },
+    [prefersReducedMotion]
+  );
 
   useEffect(() => {
     return () => {
@@ -769,127 +796,152 @@ export const Footer: React.FC<FooterProps> = ({ theme = 'dark' }) => {
             <ArrowUp className="js-footer__top-arrow w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
+      </div>
 
-        {/* Illuminated Couture Velvet Marquee Wordmark Stage */}
+      {/* Full-Width Monumental Interactive Sculpted Wordmark Stage */}
+      <div
+        ref={wordmarkRef}
+        className="js-footer__stage"
+        data-ambience={ambience}
+        onPointerMove={handleWordmarkMove}
+        onPointerLeave={handleWordmarkLeave}
+      >
+        {/* Interactive Horizontal Spotlight Bloom Following Pointer */}
         <div
-          ref={wordmarkRef}
-          className="js-footer__stage"
-          data-ambience={ambience}
-          onPointerMove={handleWordmarkMove}
-          onPointerLeave={handleWordmarkLeave}
-        >
-          <div className="js-footer__plaque">
-            {/* Inner architectural gold hairline frame */}
-            <div className="js-footer__plaque-frame" aria-hidden="true" />
+          aria-hidden="true"
+          className="js-footer__stage-bloom"
+          style={{
+            opacity: wordmarkSpot.active || rippleOrigin !== null ? 1 : 0.35,
+            background: `radial-gradient(620px circle at ${wordmarkSpot.x}% ${wordmarkSpot.y}%, var(--jf-plaque-glow), transparent 64%)`,
+          }}
+        />
 
-            {/* Interactive specular champagne spotlight following pointer */}
-            <div
-              aria-hidden="true"
-              className="js-footer__plaque-glow"
-              style={{
-                opacity: plaqueSpot.active ? 1 : 0.45,
-                background: `radial-gradient(460px circle at ${plaqueSpot.x}% ${plaqueSpot.y}%, var(--jf-plaque-glow), transparent 68%)`,
-              }}
-            />
-
-            {/* Top Couture Calligraphy Flourish */}
-            <div className="js-footer__plaque-top" aria-hidden="true">
-              <span className="js-footer__plaque-rule" />
-              <span className="js-footer__plaque-script">The Ladies Atelier</span>
-              <span className="js-footer__plaque-rule" />
-            </div>
-
-            {/* Monumental Engraved Cinzel Interactive Wordmark */}
-            <div
-              className="js-footer__wordmark"
-              role="group"
-              aria-label="Interactive Nita’s Salon wordmark"
+        {/* Subtle Top Signature Rule + Live Whisper Readout */}
+        <div className="js-footer__stage-header">
+          <span className="js-footer__plaque-rule" aria-hidden="true" />
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={activeWhisperIndex ?? 'default'}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className={
+                activeWhisperIndex !== null
+                  ? 'js-footer__stage-whisper'
+                  : 'js-footer__plaque-script'
+              }
             >
-              {WORDMARK_TOKENS.map((char, idx) => {
-                if (char === ' ') {
-                  return <span key={`space-${idx}`} className="js-footer__word-gap" aria-hidden="true" />;
+              {activeWhisperIndex !== null
+                ? LETTER_WHISPERS[activeWhisperIndex] ?? 'Nita’s Salon · Rajkot'
+                : 'The Ladies Atelier'}
+            </motion.span>
+          </AnimatePresence>
+          <span className="js-footer__plaque-rule" aria-hidden="true" />
+        </div>
+
+        {/* Full-Bleed Monumental Interactive 3D Sculpted Wordmark */}
+        <div
+          className="js-footer__wordmark"
+          role="group"
+          aria-label="Interactive Nita’s Salon monumental wordmark"
+        >
+          {WORDMARK_TOKENS.map((char, idx) => {
+            if (char === ' ') {
+              return <span key={`space-${idx}`} className="js-footer__word-gap" aria-hidden="true" />;
+            }
+
+            const tokenNorm = idx / (WORDMARK_TOKENS.length - 1);
+            const dist = pointerNormX === null ? 1 : Math.abs(pointerNormX - tokenNorm);
+            const influence = pointerNormX === null ? 0 : Math.max(0, 1 - dist * 2.8);
+
+            const isRippling = rippleOrigin !== null;
+            const rippleDistance = isRippling ? Math.abs(idx - rippleOrigin) : 0;
+            const rippleStrength = isRippling ? Math.max(0, 1 - rippleDistance * 0.22) : 0;
+            const sheenStrength = Math.min(1, Math.max(influence * 1.15, rippleStrength));
+
+            const liftY = -(influence * 24 + rippleStrength * 28);
+            const tiltX = influence * 14 + rippleStrength * 8;
+            const flipAngle = (flipCounts[idx] ?? 0) * 360;
+            const tiltY =
+              flipAngle +
+              (pointerNormX === null ? 0 : (tokenNorm - pointerNormX) * 20 * influence);
+            const scale = 1 + influence * 0.065 + rippleStrength * 0.06;
+
+            return (
+              <motion.button
+                key={`${char}-${idx}`}
+                type="button"
+                data-lit={sheenStrength > 0.28}
+                aria-label={`Animate letter ${char}`}
+                className="js-footer__letter-btn"
+                onClick={() => handleLetterClick(idx)}
+                animate={
+                  prefersReducedMotion
+                    ? undefined
+                    : {
+                        y: liftY,
+                        rotateX: tiltX,
+                        rotateY: tiltY,
+                        scale,
+                      }
                 }
+                transition={
+                  isRippling
+                    ? {
+                        type: 'spring',
+                        stiffness: 230,
+                        damping: 20,
+                        delay: rippleDistance * 0.042,
+                      }
+                    : {
+                        type: 'spring',
+                        stiffness: 280,
+                        damping: 22,
+                      }
+                }
+              >
+                {/* Layer 1: Rich Solid Sculpted Metallic Monolith */}
+                <span className="js-footer__letter-base">{char}</span>
 
-                const tokenNorm = idx / (WORDMARK_TOKENS.length - 1);
-                const dist = pointerNormX === null ? 1 : Math.abs(pointerNormX - tokenNorm);
-                const influence = pointerNormX === null ? 0 : Math.max(0, 1 - dist * 3.2);
-                const liftY = -influence * 18;
-                const tiltX = influence * 10;
-                const tiltY = pointerNormX === null ? 0 : (tokenNorm - pointerNormX) * 18 * influence;
-                const scale = 1 + influence * 0.065;
+                {/* Layer 2: Liquid Champagne Gold Reflection on Hover & Cascade */}
+                <span
+                  aria-hidden="true"
+                  className="js-footer__letter-sheen"
+                  style={{ opacity: sheenStrength }}
+                >
+                  {char}
+                </span>
 
-                const isRippling = rippleOrigin !== null;
-                const rippleDistance = isRippling ? Math.abs(idx - rippleOrigin) : 0;
-                const isLit = influence > 0.4 || (isRippling && rippleDistance <= 2);
+                {/* Expanding Golden Halo Ring on Tap */}
+                {isRippling && rippleDistance === 0 && !prefersReducedMotion && (
+                  <motion.span
+                    key={`ring-${rippleTick}`}
+                    aria-hidden="true"
+                    className="js-footer__letter-ring"
+                    initial={{ scale: 0.3, opacity: 0.9 }}
+                    animate={{ scale: 2.5, opacity: 0 }}
+                    transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
 
-                return (
-                  <motion.button
-                    key={`${char}-${idx}`}
-                    type="button"
-                    data-lit={isLit}
-                    aria-label={`Animate letter ${char}`}
-                    className="js-footer__letter-btn"
-                    onClick={() => handleLetterClick(idx)}
-                    animate={
-                      prefersReducedMotion
-                        ? undefined
-                        : isRippling
-                          ? {
-                              y: liftY - Math.max(0, 22 - rippleDistance * 4),
-                              rotateX: tiltX + 10,
-                              rotateY: tiltY,
-                              scale: scale * (1 + Math.max(0, 0.09 - rippleDistance * 0.018)),
-                            }
-                          : {
-                              y: liftY,
-                              rotateX: tiltX,
-                              rotateY: tiltY,
-                              scale,
-                            }
-                    }
-                    transition={
-                      isRippling
-                        ? {
-                            type: 'spring',
-                            stiffness: 360,
-                            damping: 18,
-                            delay: rippleDistance * 0.038,
-                          }
-                        : {
-                            type: 'spring',
-                            stiffness: 300,
-                            damping: 24,
-                          }
-                    }
-                    data-ripple={rippleTick}
-                  >
-                    <span className="js-footer__letter-glyph">{char}</span>
-                    {isRippling && rippleDistance === 0 && !prefersReducedMotion && (
-                      <motion.span
-                        key={`ring-${rippleTick}`}
-                        aria-hidden="true"
-                        className="js-footer__letter-ring"
-                        initial={{ scale: 0.35, opacity: 0.9 }}
-                        animate={{ scale: 2.35, opacity: 0 }}
-                        transition={{ duration: 0.68, ease: [0.16, 1, 0.3, 1] }}
-                      />
-                    )}
-                  </motion.button>
-                );
-              })}
-            </div>
+        {/* Clean Minimal Interactive Controls Below Giant Text */}
+        <div className="js-footer__stage-controls">
+          <span className="js-footer__stage-hint">
+            Glide across to reflect gold light · Tap any letter to spin &amp; reveal
+          </span>
 
-            {/* Bottom Architectural Address & Quiet Interactive Prompt */}
-            <div className="js-footer__plaque-foot">
-              <span className="js-footer__plaque-loc">
-                Nita’s Building · Kotecha Chowk · Rajkot 360007
-              </span>
-              <span className="js-footer__plaque-sep" aria-hidden="true">·</span>
-              <span className="js-footer__stage-hint">
-                Glide or tap any letter for a golden wave
-              </span>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => handleLetterClick(Math.floor(Math.random() * WORDMARK_TOKENS.length))}
+            className="js-footer__stage-action-btn"
+          >
+            Spin golden wave
+          </button>
         </div>
       </div>
     </footer>
