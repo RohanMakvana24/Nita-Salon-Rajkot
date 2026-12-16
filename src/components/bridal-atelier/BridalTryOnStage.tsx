@@ -191,7 +191,9 @@ export const BridalTryOnStage: React.FC<BridalTryOnStageProps> = ({
 
   const closeUp = activeCategoryFilter === 'makeup' || activeCategoryFilter === 'hair';
   const nailsCloseUp = activeCategoryFilter === 'nails';
-  const zoom = closeUp ? 'scale(4.6)' : nailsCloseUp ? 'scale(3.3)' : 'scale(1)';
+  const zoom = activeCategoryFilter === 'hair'
+    ? 'scale(2.8)'
+    : closeUp ? 'scale(4.6)' : nailsCloseUp ? 'scale(3.3)' : 'scale(1)';
   const zoomOrigin = closeUp ? '50% 1%' : nailsCloseUp ? '50% 46%' : '50% 50%';
 
   const surfaceBtnClass = isLight

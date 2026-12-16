@@ -308,7 +308,7 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
 
       // The decoded fallback is also used when WebGL is unavailable.
       image.decode().then(() => {
-        if (!active || image.src.startsWith('data:')) return;
+        if (!active || image.style.visibility === 'hidden' || image.src.startsWith('data:')) return;
         const { canvas } = buildCutoutCanvas(image, 768, true);
         image.src = canvas.toDataURL('image/webp', 0.92);
       }).catch(() => {});
@@ -1715,12 +1715,20 @@ export const LivingBridePortrait = forwardRef<LivingBrideHandle, LivingBridePort
           'pout',
           'starry',
         ];
-        await Promise.all(
-          otherKeys.map(async (key) => {
-            const img = await loadImage(BRIDE_FRAMES[key]);
-            if (img && !destroyed) uploadFrame(key, img);
-          })
-        );
+        // Give input and painting a turn between CPU-intensive cutouts.
+        for (const key of otherKeys) {
+          if (destroyed) return;
+          const img = await loadImage(BRIDE_FRAMES[key]);
+          if (!img || destroyed) continue;
+          await new Promise<void>((resolve) => {
+            if (window.requestIdleCallback) {
+              window.requestIdleCallback(() => resolve(), { timeout: 300 });
+            } else {
+              window.setTimeout(resolve, 32);
+            }
+          });
+          if (!destroyed) uploadFrame(key, img);
+        }
       })();
 
       return () => {
